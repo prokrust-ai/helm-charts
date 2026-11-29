@@ -42,7 +42,7 @@ The chart uses release-pinned images, workflow programs, a digest-pinned runtime
 
 A source connector can browse its source before it has permission to read scan plans or stage snapshot results. Configure the artifact identity independently of its source credentials. For example, a BigQuery source can keep Google federation and use a dedicated IRSA role for S3 staging.
 
-In the **System** chart set `connectors.bigquery.runtimeServiceAccountName` to the exact workspace ServiceAccount below. For IRSA, include `sts.amazonaws.com` in `connectors.bigquery.runtimeTokenAudiences` alongside any required source audience. Keep the source token audience and source egress configured on the provider.
+In the **connector-bigquery** chart set `runtimeServiceAccountName` to the exact workspace ServiceAccount below. For IRSA, include `sts.amazonaws.com` in `runtimeTokenAudiences` alongside any required source audience. Keep the source token audience and source egress configured on the provider.
 
 In the **Workspace** chart:
 
@@ -114,14 +114,21 @@ The installation administrator authorizes named templates in the system chart's 
 ```yaml
 workspace:
   placementTemplates:
+    cpu-training:
+      allowedRoles: [trainer]
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      tolerations:
+        - {key: kubernetes.io/arch, operator: Equal, value: arm64, effect: NoSchedule}
     gpu-training:
       allowedRoles: [trainer]
       nodeSelector:
+        kubernetes.io/arch: amd64
         workload.example.com/pool: gpu
       tolerations:
-        - {key: dedicated, operator: Equal, value: training, effect: NoSchedule}
+        - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
   placementDefaults:
-    trainer: {name: gpu-training}
+    trainer: {name: cpu-training}
 ```
 
-Supply these fields alongside the workspace's storage settings. A workload can choose another template approved for its role. Installation architecture and scheduling constraints still apply. GPU requests and limits are configured separately. Existing frozen workflow attempts retain their pod specification. Ballista changes to immutable scheduling or capacity child templates require explicit cluster replacement.
+Supply these fields alongside the workspace's storage settings. An architecture selector in the trainer default sets CPU trainer architecture explicitly. CUDA trainers use their AMD64 image constraints when the default targets another architecture. Choose an approved template compatible with the training resources and configure GPU requests and limits separately. Other Pod roles retain their installation placement. Existing frozen workflow attempts retain their pod specification. Ballista changes to immutable scheduling or capacity child templates require explicit cluster replacement.
