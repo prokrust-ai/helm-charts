@@ -7,6 +7,29 @@
     "supportedSystemVersion"
   ],
   "properties": {
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "execution": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "controller": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "maxPreparedExamples": {
+                  "type": ["integer", "null"],
+                  "minimum": 1,
+                  "maximum": 4294967295
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "licensing": {
       "type": "object",
       "properties": {

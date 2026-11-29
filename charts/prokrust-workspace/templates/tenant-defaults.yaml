@@ -3,6 +3,10 @@
 {{- $seen := dict -}}
 {{- $entries := .Values.tenantDefaults | default list -}}
 {{- if include "workspace.managed" . }}{{ $entries = list (include "workspace.storageObjects" . | fromJson) }}{{ end -}}
+{{- $maxPreparedExamples := dig "execution" "controller" "maxPreparedExamples" nil (default dict .Values.policy) -}}
+{{- if and (ne $maxPreparedExamples nil) (empty $entries) -}}
+{{- fail "policy.execution.controller.maxPreparedExamples requires a chart-managed ProkrustPolicy" -}}
+{{- end -}}
 {{- range $entry := $entries }}
 {{- $namespace := required "tenantDefaults.namespace is required" $entry.namespace -}}
 {{- if or (ne $namespace $root.Release.Namespace) (hasKey $seen $namespace) -}}
@@ -59,6 +63,9 @@ metadata:
   annotations:
     prokrust.ai/configuration-owner: chart
     prokrust.ai/workspace-chart: {{ $root.Release.Name | quote }}
+    {{- if and (eq $resource.kind "ProkrustPolicy") (ne $maxPreparedExamples nil) }}
+    prokrust.ai/max-prepared-examples: {{ $maxPreparedExamples | int64 | quote }}
+    {{- end }}
 spec:
 {{ toYaml $resource.spec | indent 2 }}
 {{- end }}

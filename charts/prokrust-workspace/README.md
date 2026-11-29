@@ -38,6 +38,14 @@ Set `global.networkPolicy.artifactStore.cidrs` to the approved storage endpoint 
 
 The chart uses release-pinned images, workflow programs, a digest-pinned runtime lock and the shipped Ballista configuration. The policy starts in Qualification mode. Ballista starts on demand with one executor and releases idle compute after 180 seconds. Capacity admission, probes and cloud connectivity still need to succeed in the installed cluster. Enable `serving.enabled` in both System and Workspace when using KServe. Configure `connectors.enabled` and exact `connectionResources` when using connector controllers.
 
+## Set the training example limit
+
+For chart-managed workspaces, set `policy.execution.controller.maxPreparedExamples` to a
+positive integer. For independently managed policies, set annotation
+`prokrust.ai/max-prepared-examples` on `ProkrustPolicy/default` to the same value as a string.
+The Trainer checks the number of prepared examples against this cap before fitting the
+model. The default is 1,000,000. The value is frozen when a run is prepared.
+
 ## Give connector runtimes artifact access
 
 A source connector can browse its source before it has permission to read scan plans or stage snapshot results. Configure the artifact identity independently of its source credentials. For example, a BigQuery source can keep Google federation and use a dedicated IRSA role for S3 staging.
