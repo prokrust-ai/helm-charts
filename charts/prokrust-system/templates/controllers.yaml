@@ -51,6 +51,15 @@ spec:
           args: ["--role", "application", "--namespace", "$(RP_POD_NAMESPACE)"]
           env:
             {{- include "operator.profilingEnv" . | nindent 12 }}
+            - name: PROKRUST_WORKFLOW_INTEGRITY_ENABLED
+              value: {{ .Values.workflowIntegrity.enabled | quote }}
+            {{- with .Values.workflowIntegrity.trainingLogArchive }}
+            {{- if not (and $awsIdentity (eq $awsIdentity.provider "IRSA")) }}
+            {{- fail "workflowIntegrity.trainingLogArchive requires an IRSA installation" }}
+            {{- end }}
+            - name: PROKRUST_TRAINING_LOG_ARCHIVE
+              value: {{ dict "namespace" .namespace "bucket" .bucket "region" (required "workflowIntegrity.trainingLogArchive requires global.awsRegion" $.Values.global.awsRegion) | toJson | quote }}
+            {{- end }}
             - name: PROKRUST_CONNECTORS_ENABLED
               value: {{ $registry.enabled | quote }}
             {{- with .Values.global.awsRegion }}

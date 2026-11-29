@@ -94,3 +94,19 @@ without an Application binding omits the uninstall hook. When applying plain
 YAML with a tool that does not implement hooks, exclude Helm hooks during
 rendering. With Kustomize, set `skipHooks: true` on the System `helmCharts` entry
 when applying the output directly to Kubernetes.
+
+## Workflow integrity admission
+
+`workflowIntegrity.enabled` defaults to `true`. Set it to `false` to turn off frozen Workflow
+and execution-anchor admission and full Workflow Pod validation. Reserved workload identities
+continue to require their qualified controllers and owners. Licensing, startup validation,
+placement, and lifecycle admission remain active.
+
+## Training workflow log archive
+
+Set `workflowIntegrity.trainingLogArchive.namespace` and `workflowIntegrity.trainingLogArchive.bucket`
+to archive container logs for new training workflows in one workspace. The bucket must be in
+`global.awsRegion`. Use the existing workspace workflow IRSA roles to write under
+`logs/<namespace>/<workflow UID>/<Pod name>/main.log`. Grant Argo Server read access to that prefix
+and grant viewers workflow read access through its namespaced RBAC. Configure bucket retention
+for the desired log lifetime.

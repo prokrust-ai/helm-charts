@@ -62,7 +62,7 @@ global:
 images:
   operator:
     repository: ar.prokrust.io/prokrust/operator
-    digest: sha256:58795e2abfd0e55fda56f99f606094cd6d6b248fca3a8ede9d0ad39976c986a8
+    digest: sha256:cbbc2f3edfdc91b01657df3b2b551d638219e6ca7ead3bc9d4057bfb46036183
     pullPolicy: IfNotPresent
 controllers:
   applicationReplicas: 1
@@ -98,10 +98,10 @@ producerProvenance:
     images:
     - ar.prokrust.io/prokrust/data-job@sha256:e5071272706986fd5ec73b1cfd05cc97f1da3da0e4d73c22454ec62f5a0a696a
   trainer:
-    version: 0.12.0-rc.1
+    version: 0.13.0-rc.1
     images:
-    - ar.prokrust.io/prokrust/trainer-cuda@sha256:90db7742c5b2e0f1e204aaa9b0aa6e5041c48f18b1967e2836f3a25d93256735
-    - ar.prokrust.io/prokrust/trainer@sha256:26e870db195ac120161ba55aa5063ee0fb484c20b5ddefab111e484c466edf45
+    - ar.prokrust.io/prokrust/trainer-cuda@sha256:1356db8a9f81bbbeb18b4cba554b9a19e88e69f6334e6490235fa95480451524
+    - ar.prokrust.io/prokrust/trainer@sha256:518b675701e8e23d308ca2b2c6dce1a0137c3193f219588cf3badd7b34e5deab
   batchPredictor:
     version: 0.12.0-rc.1
     images:
@@ -110,7 +110,7 @@ components:
   data-job:
     version: 0.14.0-rc.2
   trainer:
-    version: 0.12.0-rc.1
+    version: 0.13.0-rc.1
   batch-predictor:
     version: 0.12.0-rc.1
   serving:
@@ -147,6 +147,8 @@ licensing:
       enabled: false
       labels: {}
 workflowIntegrity:
+  enabled: true
+  trainingLogArchive: null
   schedulingProfile: standard
   argoControllerUsername: ''
   kserveControllerUsername: system:serviceaccount:kserve:kserve-controller-manager

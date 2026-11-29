@@ -98,6 +98,7 @@ webhooks:
         operations: [DELETE]
         resources: [trainingruns]
         scope: Namespaced
+  {{- if .Values.workflowIntegrity.enabled }}
   - name: program.workflow.prokrust.ai
     admissionReviewVersions: ["v1"]
     sideEffects: None
@@ -122,6 +123,7 @@ webhooks:
         operations: [CREATE, UPDATE]
         resources: [workflows, workflows/status]
         scope: Namespaced
+  {{- end }}
   - name: workload.workflow.prokrust.ai
     admissionReviewVersions: ["v1"]
     sideEffects: None
@@ -187,6 +189,7 @@ webhooks:
         operations: [CREATE, UPDATE]
         resources: [replicasets]
         scope: Namespaced
+  {{- if .Values.workflowIntegrity.enabled }}
   - name: anchor.workflow.prokrust.ai
     admissionReviewVersions: ["v1"]
     sideEffects: None
@@ -288,3 +291,4 @@ spec:
     namespaceSelector:
       matchLabels:
         prokrust.ai/installation: {{ .Release.Namespace | quote }}
+  {{- end }}

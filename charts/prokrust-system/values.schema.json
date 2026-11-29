@@ -884,6 +884,16 @@
     "workflowIntegrity": {
       "type": "object",
       "properties": {
+        "enabled": {"type": "boolean"},
+        "trainingLogArchive": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["namespace", "bucket"],
+          "properties": {
+            "namespace": {"type": "string", "maxLength": 63, "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},
+            "bucket": {"type": "string", "minLength": 3, "maxLength": 63, "pattern": "^[a-z0-9][-a-z0-9]+[a-z0-9]$"}
+          }
+        },
         "kserveControllerUsername": {
           "type": "string",
           "pattern": "^system:serviceaccount:[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*$"
