@@ -1,4 +1,4 @@
-supportedSystemVersion: 0.34.0-rc.3
+supportedSystemVersion: 0.34.0-rc.4
 connectors:
   enabled: false
   connectionResources: []
@@ -97,15 +97,15 @@ data-job:
       digest: sha256:e5071272706986fd5ec73b1cfd05cc97f1da3da0e4d73c22454ec62f5a0a696a
       pullPolicy: IfNotPresent
 trainer:
-  componentVersion: 0.15.0-rc.1
+  componentVersion: 0.16.0-rc.1
   images:
     trainer:
       repository: ar.prokrust.io/prokrust/trainer
-      digest: sha256:7a2a1cf936a6c96a5c19516286b62e9bb7f0710553ea79c3ce1623e80371bd0c
+      digest: sha256:d4f360787f1848de4512e9d172594c63b58dfc454115882c7b86fcc8e55f0fc8
       pullPolicy: IfNotPresent
     trainerCuda:
       repository: ar.prokrust.io/prokrust/trainer-cuda
-      digest: sha256:7a78b08694c8fd4f7e06dc98c0c56acb61cc648edb3a574e1d8da5a751165e05
+      digest: sha256:8ed476d659f2bb0c84d7c563dab34b61e51de32e46b7452eeb9d703a78965b31
       pullPolicy: IfNotPresent
 batch-predictor:
   componentVersion: 0.12.0-rc.1
