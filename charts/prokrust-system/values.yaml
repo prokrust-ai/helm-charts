@@ -98,10 +98,10 @@ producerProvenance:
     images:
     - ar.prokrust.io/prokrust/data-job@sha256:e5071272706986fd5ec73b1cfd05cc97f1da3da0e4d73c22454ec62f5a0a696a
   trainer:
-    version: 0.15.0-rc.1
+    version: 0.16.0-rc.1
     images:
-    - ar.prokrust.io/prokrust/trainer-cuda@sha256:7a78b08694c8fd4f7e06dc98c0c56acb61cc648edb3a574e1d8da5a751165e05
-    - ar.prokrust.io/prokrust/trainer@sha256:7a2a1cf936a6c96a5c19516286b62e9bb7f0710553ea79c3ce1623e80371bd0c
+    - ar.prokrust.io/prokrust/trainer-cuda@sha256:8ed476d659f2bb0c84d7c563dab34b61e51de32e46b7452eeb9d703a78965b31
+    - ar.prokrust.io/prokrust/trainer@sha256:d4f360787f1848de4512e9d172594c63b58dfc454115882c7b86fcc8e55f0fc8
   batchPredictor:
     version: 0.12.0-rc.1
     images:
@@ -110,7 +110,7 @@ components:
   data-job:
     version: 0.14.0-rc.2
   trainer:
-    version: 0.15.0-rc.1
+    version: 0.16.0-rc.1
   batch-predictor:
     version: 0.12.0-rc.1
   serving:
