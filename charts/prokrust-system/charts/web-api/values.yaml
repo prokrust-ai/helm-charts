@@ -39,7 +39,7 @@ global:
 images:
   webApi:
     repository: ar.prokrust.io/prokrust/web-api
-    digest: sha256:a0323c77e5d87d0d3483906e11bb680bc4c05289128c49e77896b2f58ceb2d8b
+    digest: sha256:546e99e45c48d02b028721c438ff1b97f58a860032d6e9ef502c9c2aa3a78453
     pullPolicy: IfNotPresent
 webApi:
   renderFromParent: false
