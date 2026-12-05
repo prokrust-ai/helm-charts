@@ -31,31 +31,50 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for TableSpec via `CustomResource`
+        description: Identifies the data to read through a connection and defines the columns and key Prokrust uses for those rows.
         properties:
           spec:
+            description: |-
+              Choose a workspace connection, select data within it, and declare the columns and key that
+              identify its rows.
             maxProperties: 1024
             properties:
               candidateEndTime:
-                description: Optional end-of-availability timestamp for link candidates.
+                description: |-
+                  Name a UTC timestamp column when a link candidate stops being available at a known
+                  time. Omit it for open-ended availability.
                 maxLength: 16384
                 nullable: true
                 type: string
               columns:
+                description: |-
+                  Declare the columns the table exposes. Add a column when a query, relation, or model
+                  needs its values.
                 items:
                   maxProperties: 1024
                   properties:
                     feature:
+                      description: |-
+                        Use `true` to include a supported column as a model feature. Use `false` when a column
+                        only identifies rows.
                       type: boolean
                     multicategoricalDelimiter:
-                      description: Optional delimiter for a Utf8 source normalized to a ListUtf8 column.
+                      description: |-
+                        For a `Utf8` source that holds several categories in one string, set its separator to
+                        produce a `ListUtf8` multicategorical column.
                       maxLength: 16384
                       nullable: true
                       type: string
                     name:
+                      description: |-
+                        Sets the output column name used by the key, mappings, and queries. Match the source
+                        field name for a direct read.
                       maxLength: 253
                       type: string
                     physicalType:
+                      description: |-
+                        Choose the output representation. Use `Utf8` for a string identifier or `Int64` for a
+                        64-bit integer identifier.
                       enum:
                       - Boolean
                       - Int64
@@ -68,6 +87,9 @@ spec:
                       maxLength: 16384
                       type: string
                     semanticType:
+                      description: |-
+                        Choose the role of the column. `Id` marks an identifier, `Numerical` marks a
+                        measurement, and `Timestamp` marks a time.
                       enum:
                       - Id
                       - Timestamp
@@ -90,27 +112,44 @@ spec:
                 - name
                 x-kubernetes-list-type: map
               eventTime:
+                description: |-
+                  For `RowEventTime`, name the declared UTC timestamp column that determines row
+                  availability. Omit for `Static`.
                 maxLength: 16384
                 nullable: true
                 type: string
               featureTimePolicy:
+                description: |-
+                  Choose `RowEventTime` to filter rows by their event times for point-in-time queries.
+                  Choose `Static` for time-independent features.
                 enum:
                 - RowEventTime
                 - Static
                 maxLength: 16384
                 type: string
               ingestion:
-                description: Explicit versioned normalization. Absence preserves strict Parquet behavior.
+                description: |-
+                  Set parsing and conversion rules when the source needs them. Omit this section for
+                  strictly typed Parquet columns that already match the table.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   columns:
+                    description: |-
+                      Maps source values to declared output columns. Add a mapping when the input name, type,
+                      or representation needs to change.
                     items:
                       maxProperties: 1024
                       properties:
                         allowFloatApproximation:
+                          description: |-
+                            Set to `true` only when the target can tolerate rounding during conversion to floating
+                            point.
                           type: boolean
                         binaryEncoding:
+                          description: |-
+                            Set `Base64` to represent binary input as text. Use it when the source contains bytes
+                            that need a text output.
                           enum:
                           - Base64
                           - null
@@ -118,16 +157,21 @@ spec:
                           nullable: true
                           type: string
                         boolean:
+                          description: |-
+                            Defines how to interpret boolean text. Supply token lists when the source uses a
+                            convention such as `Y` and `N`.
                           maxProperties: 1024
                           nullable: true
                           properties:
                             falseValues:
+                              description: List the source tokens to interpret as false, such as `N`.
                               items:
                                 maxLength: 16384
                                 type: string
                               maxItems: 256
                               type: array
                             trueValues:
+                              description: List the source tokens to interpret as true, such as `Y`.
                               items:
                                 maxLength: 16384
                                 type: string
@@ -138,40 +182,64 @@ spec:
                           - trueValues
                           type: object
                         emptyIsNull:
+                          description: Set to `true` when an empty source value means missing data.
                           nullable: true
                           type: boolean
                         name:
+                          description: Choose the declared output column that receives this mapping's result.
                           maxLength: 253
                           type: string
                         nullTokens:
+                          description: List source tokens that represent missing values, such as `NA`.
                           items:
                             maxLength: 16384
                             type: string
                           maxItems: 256
                           type: array
                         number:
+                          description: |-
+                            Sets the punctuation used in numeric text. Match the decimal and grouping conventions of
+                            the source.
                           maxProperties: 1024
                           nullable: true
                           properties:
                             decimalSeparator:
+                              description: |-
+                                Choose the character that separates whole and fractional digits. Use a comma for values
+                                such as `12,5`.
                               maxLength: 16384
                               nullable: true
                               type: string
                             groupingSeparator:
+                              description: |-
+                                Choose the character that separates digit groups. Set it when the source represents one
+                                thousand as `1,000` or `1.000`.
                               maxLength: 16384
                               nullable: true
                               type: string
                           type: object
                         source:
+                          description: |-
+                            Choose exactly one way to obtain the value. Use a source field, a partition value, a
+                            composite key, or a generated row identifier.
                           maxProperties: 1024
                           properties:
                             composite:
+                              description: |-
+                                Combines ordered components into one `Utf8` key. Use it when multiple source values
+                                together identify a row.
                               items:
                                 maxProperties: 1024
                                 properties:
                                   allowFloatApproximation:
+                                    description: |-
+                                      Set to `true` only when the target can tolerate rounding during conversion to floating
+                                      point.
                                     type: boolean
                                   binaryEncoding:
+                                    description: |-
+                                      Set `Base64` to represent binary input as text. Use it when the source contains bytes
+                                      that need a text output.
                                     enum:
                                     - Base64
                                     - null
@@ -179,16 +247,21 @@ spec:
                                     nullable: true
                                     type: string
                                   boolean:
+                                    description: |-
+                                      Defines how to interpret boolean text. Supply token lists when the source uses a
+                                      convention such as `Y` and `N`.
                                     maxProperties: 1024
                                     nullable: true
                                     properties:
                                       falseValues:
+                                        description: List the source tokens to interpret as false, such as `N`.
                                         items:
                                           maxLength: 16384
                                           type: string
                                         maxItems: 256
                                         type: array
                                       trueValues:
+                                        description: List the source tokens to interpret as true, such as `Y`.
                                         items:
                                           maxLength: 16384
                                           type: string
@@ -199,36 +272,56 @@ spec:
                                     - trueValues
                                     type: object
                                   emptyIsNull:
+                                    description: Set to `true` when an empty source value means missing data.
                                     nullable: true
                                     type: boolean
                                   name:
+                                    description: |-
+                                      Read this component from the named source field. Use a name when the source supplies
+                                      headers.
                                     maxLength: 253
                                     nullable: true
                                     type: string
                                   nullTokens:
+                                    description: List source tokens that represent missing values, such as `NA`.
                                     items:
                                       maxLength: 16384
                                       type: string
                                     maxItems: 256
                                     type: array
                                   number:
+                                    description: |-
+                                      Sets the punctuation used in numeric text. Match the decimal and grouping conventions of
+                                      the source.
                                     maxProperties: 1024
                                     nullable: true
                                     properties:
                                       decimalSeparator:
+                                        description: |-
+                                          Choose the character that separates whole and fractional digits. Use a comma for values
+                                          such as `12,5`.
                                         maxLength: 16384
                                         nullable: true
                                         type: string
                                       groupingSeparator:
+                                        description: |-
+                                          Choose the character that separates digit groups. Set it when the source represents one
+                                          thousand as `1,000` or `1.000`.
                                         maxLength: 16384
                                         nullable: true
                                         type: string
                                     type: object
                                   partition:
+                                    description: |-
+                                      Read this component from a named partition in the object path. Use it when the
+                                      identifier includes a value stored in a directory name.
                                     maxLength: 16384
                                     nullable: true
                                     type: string
                                   physicalType:
+                                    description: |-
+                                      Choose the type used to normalize this component before composing the key. For example,
+                                      use `Int64` for a numeric sequence.
                                     enum:
                                     - Boolean
                                     - Int64
@@ -241,15 +334,24 @@ spec:
                                     maxLength: 16384
                                     type: string
                                   position:
+                                    description: |-
+                                      Read this component from the zero-based field position. Use a position for headerless
+                                      input.
                                     format: uint32
                                     minimum: 0.0
                                     nullable: true
                                     type: integer
                                   timestamp:
+                                    description: |-
+                                      Defines how to parse input as a timestamp. Set the unit for integer epoch values or the
+                                      format for timestamp text.
                                     maxProperties: 1024
                                     nullable: true
                                     properties:
                                       epochUnit:
+                                        description: |-
+                                          Choose the unit used by the source for an integer time since the Unix epoch.
+                                          Milliseconds and seconds give different instants for the same integer.
                                         enum:
                                         - Second
                                         - Millisecond
@@ -260,11 +362,16 @@ spec:
                                         nullable: true
                                         type: string
                                       format:
-                                        description: Explicit chrono strftime format. No locale/date-order guessing.
+                                        description: |-
+                                          Use a chrono strftime pattern that matches the source text. Set the date order for
+                                          values such as `03/04/2025`; the reader does not infer it.
                                         maxLength: 16384
                                         nullable: true
                                         type: string
                                       naiveTimezone:
+                                        description: |-
+                                          Set the time zone for a timestamp that has no offset. Use this override if the input
+                                          uses a different zone from the table-wide setting.
                                         maxLength: 16384
                                         nullable: true
                                         type: string
@@ -279,17 +386,23 @@ spec:
                               nullable: true
                               type: array
                             generatedRowId:
+                              description: |-
+                                Set to `true` to derive a `Utf8` identifier from source row identity. Use it when the
+                                source lacks a suitable key.
                               nullable: true
                               type: boolean
                             name:
+                              description: Read the named field from the source. Set a different output `name` to rename it.
                               maxLength: 253
                               nullable: true
                               type: string
                             partition:
+                              description: Read a named partition value from the object path. For `country=US/`, use `country`.
                               maxLength: 16384
                               nullable: true
                               type: string
                             position:
+                              description: Read a field by its zero-based position. Use this for input with no header row.
                               format: uint32
                               minimum: 0.0
                               nullable: true
@@ -299,10 +412,16 @@ spec:
                           - rule: '[has(self.name), has(self.position), has(self.partition), has(self.composite), has(self.generatedRowId)].filter(x, x).size() == 1'
                           - rule: '!has(self.generatedRowId) || self.generatedRowId'
                         timestamp:
+                          description: |-
+                            Defines how to parse input as a timestamp. Set the unit for integer epoch values or the
+                            format for timestamp text.
                           maxProperties: 1024
                           nullable: true
                           properties:
                             epochUnit:
+                              description: |-
+                                Choose the unit used by the source for an integer time since the Unix epoch.
+                                Milliseconds and seconds give different instants for the same integer.
                               enum:
                               - Second
                               - Millisecond
@@ -313,11 +432,16 @@ spec:
                               nullable: true
                               type: string
                             format:
-                              description: Explicit chrono strftime format. No locale/date-order guessing.
+                              description: |-
+                                Use a chrono strftime pattern that matches the source text. Set the date order for
+                                values such as `03/04/2025`; the reader does not infer it.
                               maxLength: 16384
                               nullable: true
                               type: string
                             naiveTimezone:
+                              description: |-
+                                Set the time zone for a timestamp that has no offset. Use this override if the input
+                                uses a different zone from the table-wide setting.
                               maxLength: 16384
                               nullable: true
                               type: string
@@ -330,6 +454,9 @@ spec:
                     type: array
                   contractVersion:
                     default: prokrust.ingestion/v1
+                    description: |-
+                      Identifies the conversion rules used for this table. This API requires
+                      `prokrust.ingestion/v1` when ingestion is enabled.
                     maxLength: 16384
                     type: string
                   limits:
@@ -342,44 +469,67 @@ spec:
                       maxParquetFooterBytes: 8388608
                       maxParquetRowGroupBytes: 268435456
                       maxRecordBytes: 8388608
+                    description: |-
+                      Bounds the work and memory used by the reader. Set limits supported by the worker and
+                      expected input sizes.
                     maxProperties: 1024
                     properties:
                       batchRows:
+                        description: Caps rows per input batch. Reduce it when wide rows use too much memory.
                         format: uint32
                         maximum: 65536.0
                         minimum: 1.0
                         type: integer
                       maxBatchBytes:
+                        description: Caps the size of a batch in bytes. Reduce it to bound worker memory.
                         format: uint32
                         maximum: 134217728.0
                         minimum: 1.0
                         type: integer
                       maxColumns:
+                        description: |-
+                          Caps the number of columns the reader accepts. Adjust it for the width of the source
+                          schema.
                         format: uint32
                         maximum: 4096.0
                         minimum: 1.0
                         type: integer
                       maxDecompressedBytes:
+                        description: |-
+                          Caps the size of an input after decompression. Set it for the largest uncompressed input
+                          you expect to read.
                         format: uint64
                         maximum: 9007199254740991.0
                         minimum: 1.0
                         type: integer
                       maxFieldBytes:
+                        description: |-
+                          Caps the byte length of one input field. Set it for the largest legitimate text or
+                          binary value.
                         format: uint32
                         maximum: 16777216.0
                         minimum: 1.0
                         type: integer
                       maxParquetFooterBytes:
+                        description: |-
+                          Caps the bytes accepted for Parquet footer metadata. Choose a bound that fits the
+                          metadata in your files.
                         format: uint32
                         maximum: 8388608.0
                         minimum: 1.0
                         type: integer
                       maxParquetRowGroupBytes:
+                        description: |-
+                          Caps the size accepted for one Parquet row group. Match the bound to the source layout
+                          and worker capacity.
                         format: uint64
                         maximum: 268435456.0
                         minimum: 1.0
                         type: integer
                       maxRecordBytes:
+                        description: |-
+                          Caps the byte length of one input record. Increase within the supported range for wide
+                          rows.
                         format: uint32
                         maximum: 67108864.0
                         minimum: 1.0
@@ -396,19 +546,31 @@ spec:
                     type: object
                   maxParallelWorkers:
                     default: 4
+                    description: |-
+                      Caps concurrent conversion workers. Reduce it when conversion competes for cluster
+                      capacity.
                     format: uint16
                     maximum: 65535.0
                     minimum: 0.0
                     type: integer
                   naiveTimezone:
+                    description: |-
+                      Sets the time zone used for timestamps without an offset. Set it when the source uses a
+                      known local time zone.
                     maxLength: 16384
                     nullable: true
                     type: string
                   partitionRoot:
+                    description: |-
+                      Sets the object-key prefix from which to read directory partitions. Use a root ending in
+                      `/` when values occur in `key=value` path segments.
                     maxLength: 16384
                     nullable: true
                     type: string
                   percentDecodePartitionValues:
+                    description: |-
+                      Set to `true` when the producer percent-encodes partition values in paths, such as
+                      spaces written as `%20`.
                     type: boolean
                   readOptions:
                     default:
@@ -416,10 +578,14 @@ spec:
                       doubleQuote: true
                       header: true
                       quote: '"'
+                    description: Controls how to parse delimited input. Set options to match the file producer's format.
                     maxProperties: 1024
                     properties:
                       compression:
                         default: Auto
+                        description: |-
+                          `Auto` checks the input for gzip. Select `Gzip` or `Uncompressed` when the input
+                          contract specifies its encoding.
                         enum:
                         - Auto
                         - Uncompressed
@@ -427,21 +593,36 @@ spec:
                         maxLength: 16384
                         type: string
                       delimiter:
+                        description: |-
+                          Sets the field separator. Set it when a delimited file uses a separator such as a
+                          semicolon.
                         maxLength: 16384
                         nullable: true
                         type: string
                       doubleQuote:
                         default: true
+                        description: |-
+                          Set to `true` when two consecutive quote characters inside a quoted value represent one
+                          literal quote.
                         type: boolean
                       escape:
+                        description: |-
+                          Sets the escape character in quoted fields. Use the character emitted by the source file
+                          producer.
                         maxLength: 16384
                         nullable: true
                         type: string
                       header:
                         default: true
+                        description: |-
+                          Use `true` when the first row contains field names. Use `false` and positional mappings
+                          for headerless data.
                         type: boolean
                       quote:
                         default: '"'
+                        description: |-
+                          Sets the character that encloses a quoted field. Change it if the producer uses a
+                          character other than a double quote.
                         maxLength: 16384
                         type: string
                     type: object
@@ -450,24 +631,39 @@ spec:
                 - rule: self.contractVersion == 'prokrust.ingestion/v1'
                 - rule: self.maxParallelWorkers >= 1 && self.maxParallelWorkers <= 64
               primaryKey:
+                description: |-
+                  Name the unique, non-null `Id` column that identifies a row. For order lines, use a line
+                  identifier when the order identifier repeats.
                 maxLength: 16384
                 type: string
               source:
+                description: Selects the connection for access and the data to read through it.
                 maxProperties: 1024
                 properties:
                   connectionRef:
-                    description: A connection is always in the referring resource's workspace; namespaces are not accepted.
+                    description: |-
+                      Selects an existing connection in the table's workspace. Choose another connection to
+                      read from a different bucket or project.
                     maxProperties: 1024
                     properties:
                       apiVersion:
+                        description: |-
+                          Copy the API group and version from the selected connection. Different providers can use
+                          different API groups.
                         maxLength: 253
                         minLength: 1
                         type: string
                       kind:
+                        description: |-
+                          Copy the Kubernetes kind from the selected connection to select its provider resource
+                          type.
                         maxLength: 63
                         minLength: 1
                         type: string
                       name:
+                        description: |-
+                          Use the connection’s Kubernetes name in this workspace. Choose another connection to
+                          change the access scope.
                         maxLength: 253
                         minLength: 1
                         type: string
@@ -477,14 +673,23 @@ spec:
                     - name
                     type: object
                   selector:
+                    description: |-
+                      Identifies the data within the selected connection. Two tables can use one connection
+                      and select different objects.
                     maxProperties: 1024
                     properties:
                       config:
-                        description: Validated/defaulted by the registered provider schema at admission.
+                        description: |-
+                          Admission validates these fields and applies defaults from the provider’s selector
+                          schema. For S3 `v1`, change the object path to read another object. For BigQuery `v1`,
+                          choose the dataset and table.
                         maxProperties: 1024
                         type: object
                         x-kubernetes-preserve-unknown-fields: true
                       schemaVersion:
+                        description: |-
+                          Use a selector schema version supported by the installed connector. It controls how the
+                          connector validates and interprets `config`.
                         maxLength: 64
                         minLength: 1
                         type: string
@@ -514,22 +719,31 @@ spec:
             nullable: true
             properties:
               artifact:
+                description: |-
+                  Published Table definition for the ready generation. It records the source identity and
+                  schema used to interpret the rows.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 2048
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:
@@ -541,6 +755,9 @@ spec:
                 x-kubernetes-validations:
                 - rule: self.sizeBytes >= 0 && self.sizeBytes <= 9007199254740991
               conditions:
+                description: |-
+                  Controller checks for this resource. Read the type, status, reason, and observed
+                  generation to diagnose the current state.
                 items:
                   maxProperties: 1024
                   properties:
@@ -577,6 +794,9 @@ spec:
                 maxItems: 8
                 type: array
               diagnostics:
+                description: |-
+                  Controller findings about this resource. Use the message and field, when available, to
+                  locate a validation or execution problem.
                 items:
                   maxProperties: 1024
                   properties:
@@ -595,6 +815,7 @@ spec:
                       nullable: true
                       properties:
                         name:
+                          description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                           maxLength: 253
                           type: string
                       required:
@@ -645,14 +866,23 @@ spec:
                 maxItems: 12
                 type: array
               lastReconcileTime:
+                description: |-
+                  Time of the most recent reconciliation, when reported. Use the observed generation to
+                  check whether it covers the current spec.
                 maxLength: 2048
                 nullable: true
                 type: string
               observedGeneration:
+                description: |-
+                  Resource generation evaluated by the controller. Compare it with metadata.generation to
+                  check whether the status covers the current spec.
                 format: int64
                 nullable: true
                 type: integer
               phase:
+                description: |-
+                  Current stage reported by the controller. Use the conditions or failure details to
+                  diagnose why progress stopped.
                 enum:
                 - Pending
                 - Validating
@@ -666,6 +896,9 @@ spec:
                 nullable: true
                 type: string
               previousReady:
+                description: |-
+                  Retains the last successful definition when available. Check its generation and digest
+                  before using that artifact.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -674,18 +907,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -708,6 +947,9 @@ spec:
                 - semanticDigest
                 type: object
               semanticDigest:
+                description: |-
+                  Digest of the interpreted definition. Check readiness and generation before using it to
+                  pin a dependent resource.
                 maxLength: 71
                 nullable: true
                 pattern: ^sha256:[0-9a-f]{64}$

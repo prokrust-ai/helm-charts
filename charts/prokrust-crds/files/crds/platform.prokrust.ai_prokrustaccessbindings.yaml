@@ -25,7 +25,7 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for ProkrustAccessBindingSpec via `CustomResource`
+        description: Defines which authenticated users are eligible to use a service account in this namespace.
         properties:
           spec:
             description: |-
@@ -36,23 +36,35 @@ spec:
             maxProperties: 1024
             properties:
               displayName:
+                description: |-
+                  Optional name shown when a user selects an access context. Supply it when the service
+                  account name does not distinguish the user's role.
                 maxLength: 256
                 minLength: 1
                 nullable: true
                 type: string
               providerRef:
+                description: |-
+                  Selects the configured identity provider whose sign-ins may match this binding. Use the
+                  provider ID for the intended users.
                 maxLength: 253
                 minLength: 1
                 type: string
               rule:
+                description: |-
+                  CEL expression evaluated against the authenticated user's claims. Require a matching
+                  subject or group to restrict who can select this account.
                 maxLength: 4096
                 minLength: 1
                 type: string
               serviceAccountRef:
-                description: Same-namespace KSA. This reference does not itself approve impersonation.
+                description: |-
+                  Select the workspace service account for eligible users. The platform must also
+                  approve the account for impersonation.
                 maxProperties: 1024
                 properties:
                   name:
+                    description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                     maxLength: 253
                     type: string
                 required:

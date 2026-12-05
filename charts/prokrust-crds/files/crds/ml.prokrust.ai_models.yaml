@@ -28,27 +28,39 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for ModelSpec via `CustomResource`
+        description: Identifies a trained model artifact and the training inputs and result associated with it.
         properties:
           spec:
+            description: |-
+              Identify the trained model artifact, the task it implements, and the exact training inputs
+              associated with it.
             maxProperties: 1024
             properties:
               artifact:
+                description: |-
+                  The controller records the trained model artifact. Inspect it to locate or verify the
+                  published model.
                 maxProperties: 1024
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 16384
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:
@@ -60,17 +72,27 @@ spec:
                 x-kubernetes-validations:
                 - rule: self.sizeBytes >= 0 && self.sizeBytes <= 9007199254740991
               formatVersion:
+                description: |-
+                  Identifies the model format used by the producer. Check it when diagnosing reader
+                  compatibility.
                 maxLength: 16384
                 type: string
               graphSnapshotDigest:
+                description: |-
+                  Records the graph definition digest from the training snapshot. Compare it when checking
+                  that a scoring graph has a compatible definition.
                 maxLength: 71
                 pattern: ^sha256:[0-9a-f]{64}$
                 type: string
               queryDigest:
+                description: Identifies the training query. Compare it when checking the requested prediction task.
                 maxLength: 71
                 pattern: ^sha256:[0-9a-f]{64}$
                 type: string
               task:
+                description: |-
+                  Identifies the task learned by the model. Inspect it to interpret predictions and
+                  metrics.
                 enum:
                 - Regression
                 - BinaryClassification
@@ -83,20 +105,31 @@ spec:
                 maxLength: 16384
                 type: string
               trainingInputDigest:
+                description: |-
+                  Identifies the frozen training input. Compare it when tracing how the model was
+                  produced.
                 maxLength: 71
                 pattern: ^sha256:[0-9a-f]{64}$
                 type: string
               trainingResultDigest:
+                description: Identifies the training result that published the model. Use it to verify provenance.
                 maxLength: 71
                 pattern: ^sha256:[0-9a-f]{64}$
                 type: string
               trainingRunRef:
+                description: |-
+                  Identifies the TrainingRun that produced the model. Follow it to inspect the training
+                  job.
                 maxProperties: 1024
                 properties:
                   name:
+                    description: |-
+                      Workspace name of the TrainingRun. Use the UID as well when identifying a specific trial
+                      or model producer.
                     maxLength: 253
                     type: string
                   uid:
+                    description: Kubernetes UID of that TrainingRun. Use it to detect a replacement with the same name.
                     maxLength: 128
                     type: string
                 required:
@@ -120,10 +153,16 @@ spec:
             nullable: true
             properties:
               artifactVerifiedAt:
+                description: |-
+                  Time the operator verified the model artifact. Use it with the model conditions to check
+                  verification status.
                 maxLength: 2048
                 nullable: true
                 type: string
               conditions:
+                description: |-
+                  Controller checks for this resource. Read the type, status, reason, and observed
+                  generation to diagnose the current state.
                 items:
                   maxProperties: 1024
                   properties:
@@ -160,6 +199,7 @@ spec:
                 maxItems: 8
                 type: array
               failure:
+                description: Recorded failure details. Inspect the reason and message to locate the failed operation.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -174,18 +214,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -250,6 +296,9 @@ spec:
                 - retryable
                 type: object
               loadedIdentity:
+                description: |-
+                  Resolved model identity. Use it to verify which artifact and training inputs the model
+                  represents.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -281,10 +330,16 @@ spec:
                 - trainingResultDigest
                 type: object
               observedGeneration:
+                description: |-
+                  Resource generation evaluated by the controller. Compare it with metadata.generation to
+                  check whether the status covers the current spec.
                 format: int64
                 nullable: true
                 type: integer
               phase:
+                description: |-
+                  Current stage reported by the controller. Use the conditions or failure details to
+                  diagnose why progress stopped.
                 enum:
                 - Pending
                 - Ready
@@ -294,22 +349,31 @@ spec:
                 nullable: true
                 type: string
               producerRef:
+                description: |-
+                  Identifies the training run that produced the model. Use it to trace the artifact to its
+                  producer.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   generation:
+                    description: |-
+                      Copy the selected resource’s Kubernetes generation to pin the revision that this
+                      operation uses.
                     format: int64
                     type: integer
                   name:
+                    description: Use the name of the selected resource in the workspace.
                     maxLength: 253
                     type: string
                   semanticDigest:
+                    description: Use the published semantic digest to require the reviewed resource definition.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   uid:
+                    description: Copy the selected resource’s Kubernetes UID to detect replacement under the same name.
                     maxLength: 128
                     type: string
                 required:
@@ -319,7 +383,9 @@ spec:
                 - uid
                 type: object
               trainingDiagnostics:
-                description: A sealed, immutable history attached to the verified training publication.
+                description: |-
+                  Diagnostics recorded for training. Inspect them to investigate the training inputs,
+                  evaluation, or model result.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -330,18 +396,24 @@ spec:
                     maxProperties: 1024
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -362,18 +434,24 @@ spec:
                 nullable: true
                 properties:
                   generation:
+                    description: |-
+                      Copy the selected resource’s Kubernetes generation to pin the revision that this
+                      operation uses.
                     format: int64
                     type: integer
                   name:
+                    description: Use the name of the selected resource in the workspace.
                     maxLength: 253
                     type: string
                   semanticDigest:
+                    description: Use the published semantic digest to require the reviewed resource definition.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   uid:
+                    description: Copy the selected resource’s Kubernetes UID to detect replacement under the same name.
                     maxLength: 128
                     type: string
                 required:

@@ -22,36 +22,58 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for TableProfileSpec via `CustomResource`
+        description: Tracks a request to profile source data, including the execution state and reported results.
         properties:
           spec:
+            description: |-
+              The Web API records the accepted profiling request and its identity here. Start a new
+              profile to use different inputs.
             maxProperties: 1024
             properties:
               bodyDigest:
+                description: |-
+                  The Web API hashes the canonical request and its scope. Inspect the digest when
+                  diagnosing a retry with a different request body.
                 maxLength: 71
                 pattern: ^sha256:[0-9a-f]{64}$
                 type: string
               execution:
-                description: Admission pins, verified by the platform before planning source work.
+                description: |-
+                  The Web API records the admitted resources and execution settings. The platform
+                  verifies these identities before planning source work.
                 maxProperties: 1024
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               idempotencyExpiresAt:
+                description: |-
+                  The Web API records when the request's idempotency key expires. Check this time when
+                  replaying a profile request.
                 maxLength: 16384
                 type: string
               referenceTime:
+                description: |-
+                  The Web API records the accepted reference time. Use it to identify when the service
+                  established the profile's point of reference.
                 maxLength: 16384
                 type: string
               request:
-                description: Canonical submitted StartTableProfile request (ProtoJSON), without secrets.
+                description: |-
+                  The Web API stores the canonical `StartTableProfile` request as ProtoJSON without
+                  secrets. Inspect it to see the submitted scope and options.
                 maxProperties: 1024
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               scopeDigest:
+                description: |-
+                  The Web API binds the operation to the workspace UID and caller identity. Inspect this
+                  digest when matching an existing request to its caller.
                 maxLength: 71
                 pattern: ^sha256:[0-9a-f]{64}$
                 type: string
               workspaceUid:
+                description: |-
+                  The Web API records the workspace's Kubernetes UID. It distinguishes profiles from
+                  different instances of a namespace with the same name.
                 maxLength: 128
                 type: string
             required:
@@ -68,12 +90,18 @@ spec:
             nullable: true
             properties:
               accounting:
+                description: |-
+                  Source usage recorded for this profile. Inspect it when investigating a request budget
+                  or an incomplete scan.
                 maxProperties: 1024
                 nullable: true
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               cleanupComplete:
                 default: false
+                description: |-
+                  Reports whether cleanup has finished. A terminal outcome can be visible before all
+                  resources have been released.
                 type: boolean
               execution:
                 description: Immutable operation progress references; credentials never belong here.
@@ -81,24 +109,37 @@ spec:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               failure:
+                description: Recorded failure details. Inspect the reason and message to locate the failed operation.
                 maxProperties: 1024
                 nullable: true
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               finishedAt:
+                description: |-
+                  Time the controller recorded the terminal outcome. Use it with the start time to
+                  determine elapsed execution time.
                 maxLength: 2048
                 nullable: true
                 type: string
               historyExpired:
                 default: false
+                description: |-
+                  Marks retained profiling history for collection after its retention period. Inspect it
+                  if an older result is no longer available.
                 type: boolean
               result:
+                description: |-
+                  Reference to the published result when available. Inspect the artifact to retrieve the
+                  completed output.
                 maxProperties: 1024
                 nullable: true
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               state:
                 default: ''
+                description: |-
+                  State recorded for the profile. Inspect the result on success or the failure details on
+                  an unsuccessful run.
                 maxLength: 2048
                 type: string
             type: object

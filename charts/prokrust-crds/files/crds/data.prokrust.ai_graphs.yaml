@@ -31,22 +31,34 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for GraphSpec via `CustomResource`
+        description: A Graph defines the tables and relationships that a query or graph snapshot can use.
         properties:
           spec:
+            description: Selects workspace Tables by alias and defines the relations between their rows.
             maxProperties: 1024
             properties:
               relations:
+                description: |-
+                  Defines the links between tables. Add a relation when one table holds an identifier for a row
+                  in another, such as an order's customer identifier.
                 items:
+                  description: A directed relationship between rows in two graph tables.
                   maxProperties: 1024
                   properties:
                     destination:
+                      description: |-
+                        Table alias and primary-key column to match against the source value.
+                        For an order-to-customer relation, select the primary key of the customers table.
                       maxProperties: 1024
                       properties:
                         column:
+                          description: |-
+                            Name of an `Id` column in the aliased table. Use its foreign key at the source
+                            and its primary key at the destination. Both columns must have the same physical type.
                           maxLength: 16384
                           type: string
                         table:
+                          description: Alias from `spec.tables` for this end of the relation.
                           maxLength: 16384
                           type: string
                       required:
@@ -54,21 +66,34 @@ spec:
                       - table
                       type: object
                     missingDestination:
+                      description: |-
+                        Use `Error` to fail the graph snapshot build on an unmatched non-null key.
+                        Use `Warning` to allow the build to continue and report the missing matches.
                       enum:
                       - Warning
                       - Error
                       maxLength: 16384
                       type: string
                     name:
+                      description: |-
+                        Unique relation name within the graph. Use different names for different roles,
+                        such as billing customer and delivery customer.
                       maxLength: 253
                       type: string
                     source:
+                      description: |-
+                        Table alias and foreign-key column that refer to a destination row.
+                        For an order-to-customer relation, select the customer identifier in the orders table.
                       maxProperties: 1024
                       properties:
                         column:
+                          description: |-
+                            Name of an `Id` column in the aliased table. Use its foreign key at the source
+                            and its primary key at the destination. Both columns must have the same physical type.
                           maxLength: 16384
                           type: string
                         table:
+                          description: Alias from `spec.tables` for this end of the relation.
                           maxLength: 16384
                           type: string
                       required:
@@ -88,12 +113,15 @@ spec:
                 x-kubernetes-list-type: map
               tables:
                 additionalProperties:
+                  description: Associates one graph-local alias with a Table in the graph's workspace.
                   maxProperties: 1024
                   properties:
                     tableRef:
+                      description: Selects the Table for this alias. Set `name` to the Table's Kubernetes name.
                       maxProperties: 1024
                       properties:
                         name:
+                          description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                           maxLength: 253
                           type: string
                       required:
@@ -102,6 +130,7 @@ spec:
                   required:
                   - tableRef
                   type: object
+                description: Maps graph-local aliases to workspace Tables. Use these aliases in relation endpoints and queries.
                 maxProperties: 1024
                 type: object
             required:
@@ -111,26 +140,36 @@ spec:
             x-kubernetes-validations:
             - rule: self.relations.all(r, r.source.column != '' && r.destination.column != '' && r.source.table in self.tables && r.destination.table in self.tables)
           status:
+            description: Reports validation, dependency resolution, and publication of the graph definition.
             maxProperties: 1024
             nullable: true
             properties:
               artifact:
+                description: |-
+                  References the published graph definition JSON for a ready generation.
+                  A GraphSnapshot publishes the materialized graph data separately.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 2048
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:
@@ -142,6 +181,9 @@ spec:
                 x-kubernetes-validations:
                 - rule: self.sizeBytes >= 0 && self.sizeBytes <= 9007199254740991
               conditions:
+                description: |-
+                  Compare each condition's `observedGeneration` with `metadata.generation`. If the condition
+                  is absent or reports an older generation, its current result is still pending.
                 items:
                   maxProperties: 1024
                   properties:
@@ -178,6 +220,9 @@ spec:
                 maxItems: 8
                 type: array
               diagnostics:
+                description: |-
+                  Details of validation or reconciliation errors. Inspect the code, message, and field
+                  to locate the cause of an unsuccessful generation.
                 items:
                   maxProperties: 1024
                   properties:
@@ -196,6 +241,7 @@ spec:
                       nullable: true
                       properties:
                         name:
+                          description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                           maxLength: 253
                           type: string
                       required:
@@ -246,14 +292,21 @@ spec:
                 maxItems: 12
                 type: array
               lastReconcileTime:
+                description: Time of the last reconciliation, when reported. Use `observedGeneration` to check freshness.
                 maxLength: 2048
                 nullable: true
                 type: string
               observedGeneration:
+                description: |-
+                  Graph generation that the operator evaluated. Compare it with `metadata.generation`
+                  before using the reported result.
                 format: int64
                 nullable: true
                 type: integer
               phase:
+                description: |-
+                  Overall state of the graph definition. Inspect conditions and diagnostics to learn
+                  why publication is blocked or the definition is invalid.
                 enum:
                 - Pending
                 - Validating
@@ -267,6 +320,9 @@ spec:
                 nullable: true
                 type: string
               previousReady:
+                description: |-
+                  Retains the generation, digest, and artifact of the last successful definition when available.
+                  Check its generation before using it after a failed reconciliation.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -275,18 +331,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -309,6 +371,9 @@ spec:
                 - semanticDigest
                 type: object
               semanticDigest:
+                description: |-
+                  When the graph is ready, identifies the definition with its resolved table revisions.
+                  Use the digest with the generation when checking the graph inputs of a snapshot.
                 maxLength: 71
                 nullable: true
                 pattern: ^sha256:[0-9a-f]{64}$

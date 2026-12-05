@@ -22,18 +22,25 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for PerformanceCaptureSpec via `CustomResource`
+        description: Requests a performance capture for a target workload and records the resulting artifacts.
         properties:
           spec:
+            description: Select the workload to profile, the capture mode, and its duration.
             maxProperties: 1024
             properties:
               durationSeconds:
                 default: 30
+                description: |-
+                  Upper time bound for this capture. Choose a shorter window for a brief CPU spike or a
+                  longer window for intermittent activity.
                 format: uint32
                 maximum: 120.0
                 minimum: 5.0
                 type: integer
               mode:
+                description: |-
+                  Cpu samples a running process. Cuda profiles a training window and must be armed before
+                  the initial plan is frozen.
                 enum:
                 - Cpu
                 - Cuda
@@ -41,22 +48,37 @@ spec:
                 type: string
               sampleRateHz:
                 default: 49
+                description: |-
+                  CPU sampling frequency in samples per second. A higher rate can resolve shorter activity
+                  at the cost of more sampling work.
                 format: uint32
                 maximum: 99.0
                 minimum: 19.0
                 type: integer
               targetRef:
+                description: |-
+                  Identifies the workload to profile. Include its current object UID so a replacement with
+                  the same name cannot become the target.
                 maxProperties: 1024
                 properties:
                   attemptUid:
+                    description: |-
+                      Identifies one execution attempt. Use it when a retry and an earlier attempt belong to
+                      the same target.
                     maxLength: 128
                     nullable: true
                     type: string
                   containerName:
+                    description: |-
+                      Container within the selected pod. Use the name reported for the target process when a
+                      pod has multiple containers.
                     maxLength: 253
                     nullable: true
                     type: string
                   kind:
+                    description: |-
+                      Selects the workload type that owns the process of interest, such as TrainingRun for a
+                      trainer or BallistaCluster for an executor.
                     enum:
                     - SnapshotBuild
                     - TrainingRun
@@ -67,14 +89,22 @@ spec:
                     maxLength: 16384
                     type: string
                   name:
+                    description: |-
+                      Name of the target resource. Use the name of the workload whose performance you are
+                      investigating.
                     maxLength: 253
                     type: string
                   podUid:
-                    description: Required when more than one eligible pod/container exists.
+                    description: |-
+                      UID of the selected pod. Supply it when several pods or containers are eligible, such
+                      as multiple Ballista executors.
                     maxLength: 128
                     nullable: true
                     type: string
                   uid:
+                    description: |-
+                      UID of that resource. Copy it from the live target so the capture refers to that exact
+                      instance.
                     maxLength: 128
                     type: string
                 required:
@@ -83,26 +113,38 @@ spec:
                 - uid
                 type: object
               trigger:
-                description: Optional prelaunch trigger. CUDA capture must be armed before launch.
+                description: |-
+                  Arm CUDA capture before launch. Select a training step window here to capture steps
+                  other than the default first eight.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   epoch:
+                    description: |-
+                      Reserved epoch selector. Epoch-based triggers report Unsupported in this release. Use
+                      firstStep and stepCount for a supported window.
                     format: uint32
                     minimum: 0.0
                     nullable: true
                     type: integer
                   firstStep:
+                    description: First training step in the CUDA capture window. Choose a later step to skip warm-up.
                     format: uint32
                     maximum: 1000000.0
                     minimum: 1.0
                     nullable: true
                     type: integer
                   stage:
+                    description: |-
+                      Reserved stage selector. Stage-based triggers report Unsupported in this release. Use a
+                      step window for a CUDA capture.
                     maxLength: 16384
                     nullable: true
                     type: string
                   stepCount:
+                    description: |-
+                      Number of training steps to collect after the window starts. Choose a smaller count to
+                      limit the size and overhead of the trace.
                     format: uint32
                     maximum: 128.0
                     minimum: 1.0
@@ -110,7 +152,9 @@ spec:
                     type: integer
                 type: object
               workspaceUid:
-                description: Namespace incarnation, frozen by the authenticated admission path.
+                description: |-
+                  UID of the enrolled namespace. Admission fixes this value so a recreated workspace
+                  cannot inherit the capture.
                 maxLength: 128
                 type: string
             required:
@@ -123,22 +167,31 @@ spec:
             nullable: true
             properties:
               artifact:
+                description: |-
+                  Reference to the captured profiling data. Use it to retrieve the output for this target
+                  and capture interval.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 2048
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:
@@ -151,28 +204,43 @@ spec:
                 - rule: self.sizeBytes >= 0 && self.sizeBytes <= 9007199254740991
               cleanupComplete:
                 default: false
+                description: |-
+                  Reports whether cleanup has finished. A terminal outcome can be visible before all
+                  resources have been released.
                 type: boolean
               finishedAt:
+                description: |-
+                  Time the controller recorded the terminal outcome. Use it with the start time to
+                  determine elapsed execution time.
                 maxLength: 2048
                 nullable: true
                 type: string
               flamegraph:
+                description: |-
+                  Reference to the published flame graph when available. Open the artifact to inspect
+                  where the profiled workload spent time.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 2048
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:
@@ -184,6 +252,9 @@ spec:
                 x-kubernetes-validations:
                 - rule: self.sizeBytes >= 0 && self.sizeBytes <= 9007199254740991
               identity:
+                description: |-
+                  Identifies the capture target selected by the controller. Compare it with the intended
+                  workload when reviewing a capture.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -226,6 +297,7 @@ spec:
                 - targetUid
                 type: object
               jobRef:
+                description: Reference to the capture job. Inspect it to diagnose a capture that did not finish.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -257,11 +329,17 @@ spec:
                 - uid
                 type: object
               message:
+                description: |-
+                  Controller details for the reported reason. Inspect the message to identify the target
+                  or operation that needs attention.
                 maxLength: 1024
                 nullable: true
                 type: string
               phase:
                 default: Pending
+                description: |-
+                  Current stage reported by the controller. Use the conditions or failure details to
+                  diagnose why progress stopped.
                 enum:
                 - Pending
                 - Armed
@@ -275,10 +353,16 @@ spec:
                 maxLength: 2048
                 type: string
               reason:
+                description: |-
+                  Machine-readable reason for the current capture state. Inspect the message for details
+                  about that reason.
                 maxLength: 128
                 nullable: true
                 type: string
               startedAt:
+                description: |-
+                  Time the controller recorded the start of execution. Use it when investigating an active
+                  or delayed operation.
                 maxLength: 2048
                 nullable: true
                 type: string

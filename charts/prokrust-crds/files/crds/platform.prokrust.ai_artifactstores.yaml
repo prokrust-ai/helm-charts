@@ -28,16 +28,26 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for ArtifactStoreSpec via `CustomResource`
+        description: Configures where Prokrust publishes artifacts and how it retains them.
         properties:
           spec:
+            description: |-
+              Configure the workspace artifact storage and publication settings. Choose credentials for
+              the storage backend and compute workers.
             maxProperties: 1024
             properties:
               ballistaAuth:
+                description: |-
+                  Supplies separate storage credentials for Ballista. Use this when executors need
+                  artifact access but the workflow identity has broader write permissions. It keeps the
+                  same bucket and prefix.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   backend:
+                    description: |-
+                      Specifies which credential block Ballista uses. Match storage.backend and supply only
+                      its corresponding block.
                     enum:
                     - S3
                     - GCS
@@ -45,25 +55,38 @@ spec:
                     type: string
                   gcs:
                     description: |-
-                      ADC configuration contains no credentials. External-account configuration is
-                      mounted from a namespace-local ConfigMap; projected tokens rotate in the pod.
+                      Configures Google Application Default Credentials for the Ballista. Supply federation
+                      settings when the workload uses external-account federation.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       federation:
+                        description: |-
+                          Supplies the external-account configuration and audience for a projected Kubernetes
+                          token. Omit it when native Google workload credentials are available.
                         maxProperties: 1024
                         nullable: true
                         properties:
                           audience:
+                            description: |-
+                              Audience for the projected identity token. Use the value trusted by the workload
+                              identity provider for this federation configuration.
                             maxLength: 16384
                             type: string
                           configKey:
+                            description: |-
+                              Key in the ConfigMap that contains the external-account configuration file. Match the
+                              data key used by your administrator.
                             maxLength: 16384
                             type: string
                           configMapRef:
+                            description: |-
+                              Identifies the local ConfigMap containing the external-account configuration. Use the
+                              configuration prepared for this Google identity.
                             maxProperties: 1024
                             properties:
                               name:
+                                description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                                 maxLength: 253
                                 type: string
                             required:
@@ -78,23 +101,39 @@ spec:
                         - rule: self.audience != '' && self.configKey != ''
                     type: object
                   s3:
+                    description: |-
+                      Selects how the Ballista authenticates to S3. Choose a Secret or a workload identity
+                      that the storage policy permits.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       secretRef:
+                        description: |-
+                          Locates S3 credentials for Secret authentication. Use only with type Secret. Keep the
+                          credential values in the referenced Secret.
                         maxProperties: 1024
                         nullable: true
                         properties:
                           accessKeyIdKey:
+                            description: |-
+                              Selects the Secret entry that holds the AWS access key ID. Use AWS_ACCESS_KEY_ID or
+                              accessKeyId to match the Secret.
                             maxLength: 16384
                             type: string
                           name:
+                            description: Use the workspace Secret containing the access credentials selected for this connection.
                             maxLength: 253
                             type: string
                           secretAccessKeyKey:
+                            description: |-
+                              Selects the entry holding the matching secret access key. Use AWS_SECRET_ACCESS_KEY with
+                              AWS_ACCESS_KEY_ID, or secretAccessKey with accessKeyId.
                             maxLength: 16384
                             type: string
                           sessionTokenKey:
+                            description: |-
+                              For temporary credentials, select AWS_SESSION_TOKEN or sessionToken in the same naming
+                              scheme. Omit it for credentials without a session token.
                             maxLength: 16384
                             nullable: true
                             type: string
@@ -106,22 +145,32 @@ spec:
                         x-kubernetes-validations:
                         - rule: (self.accessKeyIdKey == 'AWS_ACCESS_KEY_ID' && self.secretAccessKeyKey == 'AWS_SECRET_ACCESS_KEY' && (!has(self.sessionTokenKey) || self.sessionTokenKey == 'AWS_SESSION_TOKEN')) || (self.accessKeyIdKey == 'accessKeyId' && self.secretAccessKeyKey == 'secretAccessKey' && (!has(self.sessionTokenKey) || self.sessionTokenKey == 'sessionToken'))
                       type:
+                        description: |-
+                          Select Secret for credentials held in Kubernetes. Select WorkloadIdentity for an IAM
+                          role supplied to the workload.
                         enum:
                         - Secret
                         - WorkloadIdentity
                         maxLength: 16384
                         type: string
                       workloadIdentity:
+                        description: |-
+                          Defines the AWS role binding used in WorkloadIdentity mode. Select this branch when the
+                          workload obtains credentials through its Kubernetes identity.
                         maxProperties: 1024
                         nullable: true
                         properties:
                           provider:
+                            description: |-
+                              Select IRSA or EKSPodIdentity to match how the cluster binds this Kubernetes service
+                              account to AWS IAM.
                             enum:
                             - IRSA
                             - EKSPodIdentity
                             maxLength: 16384
                             type: string
                           roleArn:
+                            description: Use the ARN of the AWS role approved for this workload identity and storage access.
                             maxLength: 2048
                             pattern: ^arn:(aws|aws-us-gov|aws-cn):iam::[0-9]{12}:role/([A-Za-z0-9+=,.@_-]+/)*[A-Za-z0-9+=,.@_-]{1,64}$
                             type: string
@@ -140,10 +189,16 @@ spec:
                 x-kubernetes-validations:
                 - rule: (self.backend == 'S3' && has(self.s3) && !has(self.gcs)) || (self.backend == 'GCS' && has(self.gcs) && !has(self.s3))
               probePlacementTemplateRef:
+                description: |-
+                  Selects an approved artifactStoreProbe template for Pods that check the store. Use
+                  it when access to storage requires a specific node pool.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   name:
+                    description: |-
+                      Name of a template in spec.execution.placementTemplates of the workspace
+                      ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
                     maxLength: 63
                     minLength: 1
                     pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
@@ -152,6 +207,9 @@ spec:
                 - name
                 type: object
               probeResources:
+                description: |-
+                  Sets Kubernetes resource requests and limits for the artifact access probe. This setting
+                  takes precedence over the selected backend’s probe settings.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -159,6 +217,9 @@ spec:
                     additionalProperties:
                       maxLength: 16384
                       type: string
+                    description: |-
+                      Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                      quota and allow the work to complete.
                     maxProperties: 1024
                     nullable: true
                     type: object
@@ -166,55 +227,86 @@ spec:
                     additionalProperties:
                       maxLength: 16384
                       type: string
+                    description: |-
+                      Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                      workload.
                     maxProperties: 1024
                     type: object
                 required:
                 - requests
                 type: object
               publication:
+                description: |-
+                  ManifestLast is the only supported mode. Readers can use the manifest as the publication
+                  point after artifact data has been written.
                 enum:
                 - ManifestLast
                 maxLength: 16384
                 type: string
               retentionPolicy:
+                description: |-
+                  Retain is the only policy in this release. It keeps stored artifacts. This release
+                  defines no expiry interval in the store.
                 enum:
                 - Retain
                 maxLength: 16384
                 type: string
               storage:
+                description: |-
+                  Selects the object store for workflow artifacts. Choose the destination when you
+                  provision the workspace's immutable default ArtifactStore.
                 maxProperties: 1024
                 properties:
                   backend:
+                    description: |-
+                      Select S3 for an S3 bucket or S3-compatible service. Select GCS for Google Cloud
+                      Storage. Supply only the matching backend block.
                     enum:
                     - S3
                     - GCS
                     maxLength: 16384
                     type: string
                   gcs:
+                    description: |-
+                      Supplies the bucket, prefix, and authentication for a Google Cloud Storage backend.
+                      Select this block when artifacts must reside in GCS.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       auth:
                         default: {}
                         description: |-
-                          ADC configuration contains no credentials. External-account configuration is
-                          mounted from a namespace-local ConfigMap; projected tokens rotate in the pod.
+                          Configures Google Application Default Credentials for the storage workflow. Supply
+                          federation settings when the workload uses external-account federation.
                         maxProperties: 1024
                         properties:
                           federation:
+                            description: |-
+                              Supplies the external-account configuration and audience for a projected Kubernetes
+                              token. Omit it when native Google workload credentials are available.
                             maxProperties: 1024
                             nullable: true
                             properties:
                               audience:
+                                description: |-
+                                  Audience for the projected identity token. Use the value trusted by the workload
+                                  identity provider for this federation configuration.
                                 maxLength: 16384
                                 type: string
                               configKey:
+                                description: |-
+                                  Key in the ConfigMap that contains the external-account configuration file. Match the
+                                  data key used by your administrator.
                                 maxLength: 16384
                                 type: string
                               configMapRef:
+                                description: |-
+                                  Identifies the local ConfigMap containing the external-account configuration. Use the
+                                  configuration prepared for this Google identity.
                                 maxProperties: 1024
                                 properties:
                                   name:
+                                    description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                                     maxLength: 253
                                     type: string
                                 required:
@@ -229,12 +321,21 @@ spec:
                             - rule: self.audience != '' && self.configKey != ''
                         type: object
                       bucket:
+                        description: |-
+                          Name of the existing Google Cloud Storage bucket for workspace artifacts. Choose a
+                          bucket covered by the storage policy and IAM grants.
                         maxLength: 16384
                         type: string
                       prefix:
+                        description: |-
+                          Restricts artifact object names to a prefix inside the GCS bucket. Choose a separate
+                          prefix for each workspace that shares the bucket.
                         maxLength: 16384
                         type: string
                       probeResources:
+                        description: |-
+                          Sets Kubernetes resource requests and limits for the GCS access probe. These values
+                          apply when spec.probeResources is absent.
                         maxProperties: 1024
                         nullable: true
                         properties:
@@ -242,6 +343,9 @@ spec:
                             additionalProperties:
                               maxLength: 16384
                               type: string
+                            description: |-
+                              Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                              quota and allow the work to complete.
                             maxProperties: 1024
                             nullable: true
                             type: object
@@ -249,12 +353,18 @@ spec:
                             additionalProperties:
                               maxLength: 16384
                               type: string
+                            description: |-
+                              Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                              workload.
                             maxProperties: 1024
                             type: object
                         required:
                         - requests
                         type: object
                       serviceAccountName:
+                        description: |-
+                          Kubernetes service account for the GCS probe. Select an account that can access the
+                          configured bucket and prefix.
                         maxLength: 253
                         nullable: true
                         type: string
@@ -265,26 +375,45 @@ spec:
                     x-kubernetes-validations:
                     - rule: self.bucket != '' && self.prefix != '' && !self.prefix.startsWith('/') && !self.prefix.contains('//') && !self.prefix.split('/').exists(x, x == '.' || x == '..')
                   s3:
+                    description: |-
+                      Supplies the endpoint, object location, and credentials for an S3-backed workspace. Use
+                      the GCS block for a GCS bucket.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       auth:
+                        description: |-
+                          Selects how the storage workflow authenticates to S3. Choose a Secret or a workload
+                          identity that the storage policy permits.
                         maxProperties: 1024
                         properties:
                           secretRef:
+                            description: |-
+                              Locates S3 credentials for Secret authentication. Use only with type Secret. Keep the
+                              credential values in the referenced Secret.
                             maxProperties: 1024
                             nullable: true
                             properties:
                               accessKeyIdKey:
+                                description: |-
+                                  Selects the Secret entry that holds the AWS access key ID. Use AWS_ACCESS_KEY_ID or
+                                  accessKeyId to match the Secret.
                                 maxLength: 16384
                                 type: string
                               name:
+                                description: Use the workspace Secret containing the access credentials selected for this connection.
                                 maxLength: 253
                                 type: string
                               secretAccessKeyKey:
+                                description: |-
+                                  Selects the entry holding the matching secret access key. Use AWS_SECRET_ACCESS_KEY with
+                                  AWS_ACCESS_KEY_ID, or secretAccessKey with accessKeyId.
                                 maxLength: 16384
                                 type: string
                               sessionTokenKey:
+                                description: |-
+                                  For temporary credentials, select AWS_SESSION_TOKEN or sessionToken in the same naming
+                                  scheme. Omit it for credentials without a session token.
                                 maxLength: 16384
                                 nullable: true
                                 type: string
@@ -296,22 +425,32 @@ spec:
                             x-kubernetes-validations:
                             - rule: (self.accessKeyIdKey == 'AWS_ACCESS_KEY_ID' && self.secretAccessKeyKey == 'AWS_SECRET_ACCESS_KEY' && (!has(self.sessionTokenKey) || self.sessionTokenKey == 'AWS_SESSION_TOKEN')) || (self.accessKeyIdKey == 'accessKeyId' && self.secretAccessKeyKey == 'secretAccessKey' && (!has(self.sessionTokenKey) || self.sessionTokenKey == 'sessionToken'))
                           type:
+                            description: |-
+                              Select Secret for credentials held in Kubernetes. Select WorkloadIdentity for an IAM
+                              role supplied to the workload.
                             enum:
                             - Secret
                             - WorkloadIdentity
                             maxLength: 16384
                             type: string
                           workloadIdentity:
+                            description: |-
+                              Defines the AWS role binding used in WorkloadIdentity mode. Select this branch when the
+                              workload obtains credentials through its Kubernetes identity.
                             maxProperties: 1024
                             nullable: true
                             properties:
                               provider:
+                                description: |-
+                                  Select IRSA or EKSPodIdentity to match how the cluster binds this Kubernetes service
+                                  account to AWS IAM.
                                 enum:
                                 - IRSA
                                 - EKSPodIdentity
                                 maxLength: 16384
                                 type: string
                               roleArn:
+                                description: Use the ARN of the AWS role approved for this workload identity and storage access.
                                 maxLength: 2048
                                 pattern: ^arn:(aws|aws-us-gov|aws-cn):iam::[0-9]{12}:role/([A-Za-z0-9+=,.@_-]+/)*[A-Za-z0-9+=,.@_-]{1,64}$
                                 type: string
@@ -325,18 +464,33 @@ spec:
                         x-kubernetes-validations:
                         - rule: (self.type == 'Secret' && has(self.secretRef) && !has(self.workloadIdentity)) || (self.type == 'WorkloadIdentity' && has(self.workloadIdentity) && !has(self.secretRef))
                       bucket:
+                        description: |-
+                          Name of the existing bucket where Prokrust writes artifacts. Choose the bucket covered
+                          by the workspace storage policy and permissions.
                         maxLength: 16384
                         type: string
                       endpoint:
+                        description: |-
+                          Overrides the S3 service address. Use a policy-approved URL for an S3-compatible store.
+                          AWS workload identity permits only the supported regional AWS endpoints.
                         maxLength: 16384
                         nullable: true
                         type: string
                       forcePathStyle:
+                        description: |-
+                          Puts the bucket name in the URL path. Enable this for a compatible service that requires
+                          path-style addressing. Match the storage policy.
                         type: boolean
                       prefix:
+                        description: |-
+                          Restricts artifact keys to a directory-like prefix inside the bucket. Use a different
+                          prefix to separate workspace data in a shared bucket.
                         maxLength: 16384
                         type: string
                       probeResources:
+                        description: |-
+                          Sets Kubernetes resource requests and limits for the S3 access probe. These values apply
+                          when spec.probeResources is absent.
                         maxProperties: 1024
                         nullable: true
                         properties:
@@ -344,6 +498,9 @@ spec:
                             additionalProperties:
                               maxLength: 16384
                               type: string
+                            description: |-
+                              Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                              quota and allow the work to complete.
                             maxProperties: 1024
                             nullable: true
                             type: object
@@ -351,32 +508,51 @@ spec:
                             additionalProperties:
                               maxLength: 16384
                               type: string
+                            description: |-
+                              Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                              workload.
                             maxProperties: 1024
                             type: object
                         required:
                         - requests
                         type: object
                       region:
+                        description: |-
+                          Region used for S3 requests and request signing. Match the bucket's AWS region or the
+                          configured region of the compatible endpoint.
                         maxLength: 16384
                         type: string
                       serviceAccountName:
+                        description: |-
+                          Kubernetes service account for the S3 access probe. Supply the account bound to the
+                          approved IAM role when using workload identity.
                         maxLength: 253
                         nullable: true
                         type: string
                       tls:
+                        description: |-
+                          Configures TLS for the S3 endpoint. Choose settings that match its scheme and the
+                          installation's connection policy.
                         maxProperties: 1024
                         properties:
                           caBundleSecretRef:
+                            description: |-
+                              Schema reference for a custom certificate authority. The current connection profile
+                              rejects custom CA bundles. Omit this field.
                             maxProperties: 1024
                             nullable: true
                             properties:
                               name:
+                                description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                                 maxLength: 253
                                 type: string
                             required:
                             - name
                             type: object
                           verify:
+                            description: |-
+                              Enables server certificate verification. HTTPS requires verification in the current
+                              connection profile. An explicitly admitted HTTP SeaweedFS endpoint uses false.
                             type: boolean
                         required:
                         - verify
@@ -411,6 +587,9 @@ spec:
             nullable: true
             properties:
               capabilities:
+                description: |-
+                  Operations verified by the artifact store probe. Use these results to diagnose a missing
+                  storage capability.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -432,6 +611,9 @@ spec:
                 - head
                 type: object
               conditions:
+                description: |-
+                  Controller checks for this resource. Read the type, status, reason, and observed
+                  generation to diagnose the current state.
                 items:
                   maxProperties: 1024
                   properties:
@@ -468,6 +650,9 @@ spec:
                 maxItems: 8
                 type: array
               diagnostics:
+                description: |-
+                  Controller findings about this resource. Use the message and field, when available, to
+                  locate a validation or execution problem.
                 items:
                   maxProperties: 1024
                   properties:
@@ -486,6 +671,7 @@ spec:
                       nullable: true
                       properties:
                         name:
+                          description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                           maxLength: 253
                           type: string
                       required:
@@ -536,18 +722,30 @@ spec:
                 maxItems: 12
                 type: array
               lastProbeTime:
+                description: |-
+                  Time of the last recorded probe. Use it to judge how recent the reported capabilities or
+                  readiness are.
                 maxLength: 2048
                 nullable: true
                 type: string
               lastReconcileTime:
+                description: |-
+                  Time of the most recent reconciliation, when reported. Use the observed generation to
+                  check whether it covers the current spec.
                 maxLength: 2048
                 nullable: true
                 type: string
               observedGeneration:
+                description: |-
+                  Resource generation evaluated by the controller. Compare it with metadata.generation to
+                  check whether the status covers the current spec.
                 format: int64
                 nullable: true
                 type: integer
               phase:
+                description: |-
+                  Current stage reported by the controller. Use the conditions or failure details to
+                  diagnose why progress stopped.
                 enum:
                 - Pending
                 - Validating
@@ -561,10 +759,14 @@ spec:
                 nullable: true
                 type: string
               probeExpiresAt:
+                description: |-
+                  Time after which the storage probe result is stale. Check the next probe before relying
+                  on reported capabilities.
                 maxLength: 2048
                 nullable: true
                 type: string
               probeRef:
+                description: Reference to the storage probe. Inspect it to diagnose an unsuccessful capability check.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -596,6 +798,9 @@ spec:
                 - uid
                 type: object
               semanticDigest:
+                description: |-
+                  Digest of the interpreted definition. Check readiness and generation before using it to
+                  pin a dependent resource.
                 maxLength: 71
                 nullable: true
                 pattern: ^sha256:[0-9a-f]{64}$

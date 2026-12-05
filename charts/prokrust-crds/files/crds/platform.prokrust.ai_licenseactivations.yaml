@@ -25,7 +25,7 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for LicenseActivationSpec via `CustomResource`
+        description: Tracks the installation’s license activation using credentials and identity from Secrets in its administrative namespace.
         properties:
           spec:
             description: |-
@@ -34,33 +34,48 @@ spec:
             maxProperties: 1024
             properties:
               credentialSecretRef:
+                description: |-
+                  Locates the installation credential used to activate the license. Reference the Secret
+                  provisioned for this installation.
                 maxProperties: 1024
                 properties:
                   name:
+                    description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                     maxLength: 253
                     type: string
                 required:
                 - name
                 type: object
               entitlementSecretRef:
+                description: |-
+                  Selects where the controller stores the signed entitlement returned by the license
+                  service. The installation uses it to authorize licensed work.
                 maxProperties: 1024
                 properties:
                   name:
+                    description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                     maxLength: 253
                     type: string
                 required:
                 - name
                 type: object
               identitySecretRef:
+                description: |-
+                  Locates the installation's signing identity. Preserve this reference so the installation
+                  can prove the same identity during renewal.
                 maxProperties: 1024
                 properties:
                   name:
+                    description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                     maxLength: 253
                     type: string
                 required:
                 - name
                 type: object
               serverUrl:
+                description: |-
+                  HTTPS URL of the license service for activation and renewal. Use the endpoint
+                  provisioned for this installation.
                 maxLength: 16384
                 type: string
                 x-kubernetes-validations:
@@ -76,15 +91,24 @@ spec:
             nullable: true
             properties:
               activationId:
+                description: |-
+                  Identifier assigned to this activation. Use it when investigating an activation or
+                  renewal with the license service.
                 maxLength: 2048
                 nullable: true
                 type: string
               challengeId:
+                description: |-
+                  Identifies the license service verification challenge. Use it to match the DNS record to
+                  the active challenge.
                 maxLength: 2048
                 nullable: true
                 type: string
               conditions:
                 default: []
+                description: |-
+                  Controller checks for this resource. Read the type, status, reason, and observed
+                  generation to diagnose the current state.
                 items:
                   maxProperties: 1024
                   properties:
@@ -121,22 +145,35 @@ spec:
                 maxItems: 8
                 type: array
               dnsName:
+                description: |-
+                  Name of the DNS TXT record requested by the license service for this activation
+                  challenge.
                 maxLength: 253
                 nullable: true
                 type: string
               dnsValue:
+                description: |-
+                  Value required in the DNS challenge record. Use the value from the current challenge
+                  when completing activation.
                 maxLength: 2048
                 nullable: true
                 type: string
               expiresAt:
+                description: Time the current entitlement expires. Check it when activation or renewal is delayed.
                 maxLength: 2048
                 nullable: true
                 type: string
               installationId:
+                description: |-
+                  License installation identity. Compare it when checking that an activation belongs to
+                  this installation.
                 maxLength: 2048
                 nullable: true
                 type: string
               renewAfter:
+                description: |-
+                  Time when the activation becomes due for renewal. Use it with the expiry time to monitor
+                  renewal.
                 maxLength: 2048
                 nullable: true
                 type: string

@@ -22,39 +22,60 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for SnapshotPreparationSpec via `CustomResource`
+        description: Coordinates the table and graph snapshots needed for a graph at the requested coverage.
         properties:
           spec:
+            description: |-
+              Choose a graph and coverage interval. For each table alias, select a published snapshot or
+              configure a new build.
             maxProperties: 1024
             properties:
               control:
                 default:
                   cancelRequested: false
+                description: |-
+                  Groups commands for a running preparation. Use it to cancel work or retry identified
+                  failed steps.
                 maxProperties: 1024
                 properties:
                   cancelRequested:
                     default: false
+                    description: Set to `true` to request cancellation. Once requested, cancellation cannot be withdrawn.
                     type: boolean
                   retry:
+                    description: |-
+                      Requests a manual retry of selected failed builds. Inspect their names, UIDs, and
+                      attempt numbers before submitting.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       commandId:
+                        description: Assign an identifier to this retry command. Keep it for a replay of the same command.
                         maxLength: 64
                         minLength: 8
                         type: string
                       failedBuildRefs:
+                        description: |-
+                          Lists the exact failed attempts to retry. Include only the failures covered by this
+                          command.
                         items:
                           maxProperties: 1024
                           properties:
                             name:
+                              description: Name of the SnapshotBuild attempt. Inspect that resource for its execution state.
                               maxLength: 253
                               type: string
                             ordinal:
+                              description: |-
+                                Attempt number for this snapshot. Compare it with the selected build when inspecting or
+                                retrying an attempt.
                               format: uint32
                               minimum: 1.0
                               type: integer
                             uid:
+                              description: |-
+                                UID of the SnapshotBuild. Match this value to distinguish a specific attempt from a
+                                replacement resource.
                               maxLength: 128
                               type: string
                           required:
@@ -74,6 +95,9 @@ spec:
                               additionalProperties:
                                 maxLength: 16384
                                 type: string
+                              description: |-
+                                Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                                quota and allow the work to complete.
                               maxProperties: 1024
                               nullable: true
                               type: object
@@ -82,6 +106,9 @@ spec:
                               additionalProperties:
                                 maxLength: 16384
                                 type: string
+                              description: |-
+                                Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                                workload.
                               maxProperties: 1024
                               type: object
                               x-kubernetes-preserve-unknown-fields: true
@@ -89,11 +116,16 @@ spec:
                           - requests
                           type: object
                           x-kubernetes-preserve-unknown-fields: true
-                        description: Keyed by stable table alias or the reserved graph step "$graph".
+                        description: |-
+                          Set replacement compute resources for specific retries. Use a stable table alias as
+                          the key, or `$graph` for the graph step.
                         maxProperties: 65
                         type: object
                         x-kubernetes-preserve-unknown-fields: true
                       sequence:
+                        description: |-
+                          Start the first manual retry at 1. After the controller observes a command, increment by
+                          one for the next command.
                         format: uint64
                         maximum: 9007199254740991.0
                         minimum: 1.0
@@ -107,13 +139,22 @@ spec:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               coverage:
+                description: |-
+                  Sets the completeness interval for the preparation's table inputs. Set it to the
+                  interval required by downstream queries.
                 maxProperties: 1024
                 properties:
                   completeFrom:
+                    description: |-
+                      Supply the UTC start when you know the earliest time with complete source data. Use it
+                      to bound historical queries.
                     maxLength: 16384
                     nullable: true
                     type: string
                   completeThrough:
+                    description: |-
+                      Supply the latest UTC time through which the source is complete. Use the upstream
+                      completeness guarantee when selecting this bound.
                     maxLength: 16384
                     type: string
                 required:
@@ -128,13 +169,22 @@ spec:
                   maxConcurrentTableBuilds: 4
                   retryPolicy:
                     maxAttempts: 3
+                description: |-
+                  Sets build concurrency, compute resources, and the retry policy. Adjust these when
+                  planning a preparation for a different workload.
                 maxProperties: 1024
                 properties:
                   graphPlacementTemplateRef:
+                    description: |-
+                      Overrides the shared template for the graph snapshot build. Use a snapshotGraph
+                      template when combining the tables needs a different node pool.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       name:
+                        description: |-
+                          Name of a template in spec.execution.placementTemplates of the workspace
+                          ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
                         maxLength: 63
                         minLength: 1
                         pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
@@ -144,6 +194,9 @@ spec:
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
                   graphResources:
+                    description: |-
+                      Sets the compute resources for the graph build. Increase its memory allocation if
+                      constructing the graph requires more memory.
                     maxProperties: 1024
                     nullable: true
                     properties:
@@ -151,6 +204,9 @@ spec:
                         additionalProperties:
                           maxLength: 16384
                           type: string
+                        description: |-
+                          Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                          quota and allow the work to complete.
                         maxProperties: 1024
                         nullable: true
                         type: object
@@ -159,6 +215,9 @@ spec:
                         additionalProperties:
                           maxLength: 16384
                           type: string
+                        description: |-
+                          Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                          workload.
                         maxProperties: 1024
                         type: object
                         x-kubernetes-preserve-unknown-fields: true
@@ -168,15 +227,24 @@ spec:
                     x-kubernetes-preserve-unknown-fields: true
                   maxConcurrentTableBuilds:
                     default: 4
+                    description: |-
+                      Bounds how many table builds can run at once. Reduce it when capacity or source quotas
+                      limit parallel work.
                     format: uint32
                     maximum: 64.0
                     minimum: 1.0
                     type: integer
                   placementTemplateRef:
+                    description: |-
+                      Selects the shared placement template for snapshot builds that have no more specific
+                      override. The template must allow each snapshot role that uses it.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       name:
+                        description: |-
+                          Name of a template in spec.execution.placementTemplates of the workspace
+                          ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
                         maxLength: 63
                         minLength: 1
                         pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
@@ -188,10 +256,16 @@ spec:
                   retryPolicy:
                     default:
                       maxAttempts: 3
+                    description: |-
+                      Controls automatic build attempts for a preparation. Configure it when a failed step can
+                      recover on retry.
                     maxProperties: 1024
                     properties:
                       maxAttempts:
                         default: 3
+                        description: |-
+                          Caps attempts per step, including the first. Set it to 1 when an automatic retry is
+                          unsuitable.
                         format: uint32
                         maximum: 32.0
                         minimum: 1.0
@@ -199,6 +273,9 @@ spec:
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
                   tableResources:
+                    description: |-
+                      Sets the compute resources for table builds. Use these shared settings when several
+                      inputs have similar requirements.
                     maxProperties: 1024
                     nullable: true
                     properties:
@@ -206,6 +283,9 @@ spec:
                         additionalProperties:
                           maxLength: 16384
                           type: string
+                        description: |-
+                          Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                          quota and allow the work to complete.
                         maxProperties: 1024
                         nullable: true
                         type: object
@@ -214,6 +294,9 @@ spec:
                         additionalProperties:
                           maxLength: 16384
                           type: string
+                        description: |-
+                          Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                          workload.
                         maxProperties: 1024
                         type: object
                         x-kubernetes-preserve-unknown-fields: true
@@ -224,18 +307,28 @@ spec:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               graphRef:
+                description: |-
+                  Selects the graph whose table aliases and relations determine the inputs for
+                  preparation.
                 maxProperties: 1024
                 properties:
                   expected:
+                    description: |-
+                      Optionally pins the graph identity that you reviewed. Supply these checks when the name
+                      could resolve to a different graph or definition.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       semanticDigest:
+                        description: |-
+                          Use the Graph's published semantic digest when preparation must use a particular
+                          definition.
                         maxLength: 71
                         nullable: true
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                       uid:
+                        description: Use the Graph's Kubernetes UID when preparation must use a particular resource instance.
                         maxLength: 128
                         minLength: 1
                         nullable: true
@@ -243,6 +336,7 @@ spec:
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
                   name:
+                    description: Use the workspace name of the Graph to prepare.
                     maxLength: 253
                     minLength: 1
                     type: string
@@ -255,10 +349,16 @@ spec:
                   maxProperties: 1024
                   properties:
                     placementTemplateRef:
+                      description: |-
+                        Overrides the shared execution placement for a new snapshot build of this table
+                        alias. Use a snapshotTable template for a table that needs a distinct node pool.
                       maxProperties: 1024
                       nullable: true
                       properties:
                         name:
+                          description: |-
+                            Name of a template in spec.execution.placementTemplates of the workspace
+                            ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
                           maxLength: 63
                           minLength: 1
                           pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
@@ -268,24 +368,35 @@ spec:
                       type: object
                       x-kubernetes-preserve-unknown-fields: true
                     snapshotRef:
+                      description: |-
+                        Selects an existing TableSnapshot to reuse for this alias. Use it when the required
+                        snapshot has already been published.
                       maxProperties: 1024
                       nullable: true
                       properties:
                         expected:
+                          description: |-
+                            Pins the identity of the snapshot selected for reuse. Supply the expected values from
+                            the published snapshot.
                           maxProperties: 1024
                           nullable: true
                           properties:
                             artifactDigest:
+                              description: Use the published artifact digest to require the same artifact bytes.
                               maxLength: 71
                               nullable: true
                               pattern: ^sha256:[0-9a-f]{64}$
                               type: string
                             dataIdentity:
+                              description: |-
+                                Copy the data identity from the expected snapshot publication when the workload must use
+                                that exact dataset.
                               maxLength: 71
                               nullable: true
                               pattern: ^sha256:[0-9a-f]{64}$
                               type: string
                             uid:
+                              description: Copy the snapshot’s Kubernetes UID to require the exact resource instance.
                               maxLength: 128
                               minLength: 1
                               nullable: true
@@ -295,6 +406,7 @@ spec:
                           x-kubernetes-validations:
                           - rule: has(self.artifactDigest) == has(self.dataIdentity)
                         name:
+                          description: Use the name of the published TableSnapshot in the workspace.
                           maxLength: 253
                           minLength: 1
                           type: string
@@ -303,10 +415,16 @@ spec:
                       type: object
                       x-kubernetes-preserve-unknown-fields: true
                     snapshotTemplate:
+                      description: |-
+                        Requests a new snapshot for this alias. An empty template uses the preparation's
+                        table-build settings.
                       maxProperties: 1024
                       nullable: true
                       properties:
                         resources:
+                          description: |-
+                            Overrides the shared compute resources for this alias. Use a larger allocation for an
+                            unusually large table.
                           maxProperties: 1024
                           nullable: true
                           properties:
@@ -314,6 +432,9 @@ spec:
                               additionalProperties:
                                 maxLength: 16384
                                 type: string
+                              description: |-
+                                Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                                quota and allow the work to complete.
                               maxProperties: 1024
                               nullable: true
                               type: object
@@ -322,6 +443,9 @@ spec:
                               additionalProperties:
                                 maxLength: 16384
                                 type: string
+                              description: |-
+                                Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                                workload.
                               maxProperties: 1024
                               type: object
                               x-kubernetes-preserve-unknown-fields: true
@@ -337,6 +461,9 @@ spec:
                   - rule: has(self.snapshotRef) != has(self.snapshotTemplate)
                   - rule: '!has(self.snapshotRef) || self.snapshotRef != null'
                   - rule: '!has(self.snapshotTemplate) || self.snapshotTemplate != null'
+                description: |-
+                  Choose how to obtain a snapshot for each graph table alias. Use an existing publication
+                  or request a new build for each alias.
                 maxProperties: 64
                 minProperties: 1
                 type: object
@@ -353,6 +480,9 @@ spec:
             nullable: true
             properties:
               conditions:
+                description: |-
+                  Controller checks for this resource. Read the type, status, reason, and observed
+                  generation to diagnose the current state.
                 items:
                   maxProperties: 1024
                   properties:
@@ -389,11 +519,16 @@ spec:
                 maxItems: 8
                 type: array
               diagnosticCode:
+                description: |-
+                  Identifies the preparation problem. Inspect the affected step and any pin diagnostic for
+                  its expected and observed inputs.
                 maxLength: 2048
                 nullable: true
                 type: string
               graphSnapshot:
-                description: Reservation is persisted before creating the child; retry increments only this ordinal.
+                description: |-
+                  Progress of the preparation’s graph build step. Inspect the published output for the
+                  final graph snapshot.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -402,13 +537,20 @@ spec:
                     nullable: true
                     properties:
                       name:
+                        description: Name of the SnapshotBuild attempt. Inspect that resource for its execution state.
                         maxLength: 253
                         type: string
                       ordinal:
+                        description: |-
+                          Attempt number for this snapshot. Compare it with the selected build when inspecting or
+                          retrying an attempt.
                         format: uint32
                         minimum: 1.0
                         type: integer
                       uid:
+                        description: |-
+                          UID of the SnapshotBuild. Match this value to distinguish a specific attempt from a
+                          replacement resource.
                         maxLength: 128
                         type: string
                     required:
@@ -430,13 +572,20 @@ spec:
                     nullable: true
                     properties:
                       name:
+                        description: Name of the SnapshotBuild attempt. Inspect that resource for its execution state.
                         maxLength: 253
                         type: string
                       ordinal:
+                        description: |-
+                          Attempt number for this snapshot. Compare it with the selected build when inspecting or
+                          retrying an attempt.
                         format: uint32
                         minimum: 1.0
                         type: integer
                       uid:
+                        description: |-
+                          UID of the SnapshotBuild. Match this value to distinguish a specific attempt from a
+                          replacement resource.
                         maxLength: 128
                         type: string
                     required:
@@ -476,18 +625,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -577,20 +732,32 @@ spec:
                 - name
                 type: object
               observedCommandId:
+                description: |-
+                  Most recent retry command acknowledged by the controller. Match it with the submitted
+                  retry identifier.
                 maxLength: 2048
                 nullable: true
                 type: string
               observedCommandSequence:
                 default: 0
+                description: |-
+                  Sequence of the last retry command acknowledged by the controller. Check it before
+                  submitting the next sequence.
                 format: uint64
                 minimum: 0.0
                 type: integer
               observedGeneration:
+                description: |-
+                  Resource generation evaluated by the controller. Compare it with metadata.generation to
+                  check whether the status covers the current spec.
                 format: int64
                 nullable: true
                 type: integer
               outputs:
                 default: {}
+                description: |-
+                  Published output references. Use these to select a result by identity after the workload
+                  succeeds.
                 maxProperties: 1024
                 properties:
                   graphSnapshot:
@@ -599,17 +766,27 @@ spec:
                     nullable: true
                     properties:
                       artifactDigest:
+                        description: |-
+                          Use the artifact digest from the snapshot publication. This checks that the build
+                          consumes the intended published artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                       dataIdentity:
+                        description: Use the data identity from the same publication. This pins the selected source data.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                       name:
+                        description: |-
+                          Workspace name of the snapshot. Check the UID as well when selecting a specific
+                          publication.
                         maxLength: 253
                         type: string
                       uid:
+                        description: |-
+                          Kubernetes UID of the published snapshot. Use it to detect a replacement with the same
+                          name.
                         maxLength: 128
                         type: string
                     required:
@@ -620,6 +797,9 @@ spec:
                     type: object
                 type: object
               phase:
+                description: |-
+                  Current stage reported by the controller. Use the conditions or failure details to
+                  diagnose why progress stopped.
                 enum:
                 - WaitingForDependencies
                 - Resolving
@@ -639,8 +819,8 @@ spec:
                 type: string
               pinDiagnostic:
                 description: |-
-                  Exact original-plan pin evidence. Missing observations are unavailable,
-                  whereas differing observations require review; neither adopts replacement pins.
+                  Current mismatch or missing observation for a pinned resource. Check the field, expected
+                  value, and observed value.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -667,22 +847,31 @@ spec:
                 - name
                 type: object
               resolvedPlanRef:
+                description: |-
+                  Reference to the preparation plan the controller accepted. Use it when diagnosing a
+                  change in pinned inputs.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 2048
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:
@@ -703,13 +892,20 @@ spec:
                       nullable: true
                       properties:
                         name:
+                          description: Name of the SnapshotBuild attempt. Inspect that resource for its execution state.
                           maxLength: 253
                           type: string
                         ordinal:
+                          description: |-
+                            Attempt number for this snapshot. Compare it with the selected build when inspecting or
+                            retrying an attempt.
                           format: uint32
                           minimum: 1.0
                           type: integer
                         uid:
+                          description: |-
+                            UID of the SnapshotBuild. Match this value to distinguish a specific attempt from a
+                            replacement resource.
                           maxLength: 128
                           type: string
                       required:
@@ -731,13 +927,20 @@ spec:
                       nullable: true
                       properties:
                         name:
+                          description: Name of the SnapshotBuild attempt. Inspect that resource for its execution state.
                           maxLength: 253
                           type: string
                         ordinal:
+                          description: |-
+                            Attempt number for this snapshot. Compare it with the selected build when inspecting or
+                            retrying an attempt.
                           format: uint32
                           minimum: 1.0
                           type: integer
                         uid:
+                          description: |-
+                            UID of the SnapshotBuild. Match this value to distinguish a specific attempt from a
+                            replacement resource.
                           maxLength: 128
                           type: string
                       required:
@@ -777,18 +980,24 @@ spec:
                       nullable: true
                       properties:
                         digest:
+                          description: |-
+                            SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                            the artifact.
                           maxLength: 71
                           pattern: ^sha256:[0-9a-f]{64}$
                           type: string
                           x-kubernetes-validations:
                           - rule: self.matches('^sha256:[0-9a-f]{64}$')
                         mediaType:
+                          description: Use the recorded media type to identify the artifact representation.
                           maxLength: 2048
                           type: string
                         sizeBytes:
+                          description: Use the published byte count when verifying a transferred artifact.
                           format: int64
                           type: integer
                         uri:
+                          description: Use this location to identify the published artifact during retrieval or diagnostics.
                           maxLength: 2048
                           type: string
                       required:
@@ -851,6 +1060,9 @@ spec:
                   - snapshotName
                   type: object
                 default: {}
+                description: |-
+                  Preparation steps keyed by graph table alias. Inspect the relevant entry when one input
+                  is blocked.
                 maxProperties: 64
                 type: object
             type: object

@@ -28,39 +28,56 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for GraphSnapshotSpec via `CustomResource`
+        description: Identifies a snapshot of a graph and records the build that materializes it.
         properties:
           spec:
+            description: |-
+              Pin a Graph definition and the published table snapshots that will supply its data. Use one
+              table snapshot per graph alias.
             maxProperties: 1024
             properties:
               data:
+                description: |-
+                  Defines the immutable inputs and formats for this graph snapshot. Create a new snapshot
+                  to use different input data.
                 maxProperties: 1024
                 properties:
                   expectedGraphDigest:
+                    description: |-
+                      Use the selected Graph's semantic digest. The snapshot uses it to verify the expected
+                      graph definition.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   formatVersion:
+                    description: Identifies the graph artifact format. This API requires `prokrust.graph/v2`.
                     maxLength: 16384
                     type: string
                   graphRef:
+                    description: Pins the Graph resource and revision used to resolve table aliases and relations.
                     maxProperties: 1024
                     properties:
                       generation:
+                        description: |-
+                          Copy the selected resource’s Kubernetes generation to pin the revision that this
+                          operation uses.
                         format: int64
                         type: integer
                       name:
+                        description: Use the name of the selected resource in the workspace.
                         maxLength: 253
                         type: string
                       semanticDigest:
+                        description: Use the published semantic digest to require the reviewed resource definition.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       uid:
+                        description: Copy the selected resource’s Kubernetes UID to detect replacement under the same name.
                         maxLength: 128
                         type: string
                     required:
@@ -70,6 +87,9 @@ spec:
                     - uid
                     type: object
                   samplerVersion:
+                    description: |-
+                      Identifies the graph sampling algorithm version. This API requires
+                      `prokrust.sampler/v1`.
                     maxLength: 16384
                     type: string
                   tableSnapshots:
@@ -78,17 +98,27 @@ spec:
                       maxProperties: 1024
                       properties:
                         artifactDigest:
+                          description: |-
+                            Use the artifact digest from the snapshot publication. This checks that the build
+                            consumes the intended published artifact.
                           maxLength: 71
                           pattern: ^sha256:[0-9a-f]{64}$
                           type: string
                         dataIdentity:
+                          description: Use the data identity from the same publication. This pins the selected source data.
                           maxLength: 71
                           pattern: ^sha256:[0-9a-f]{64}$
                           type: string
                         name:
+                          description: |-
+                            Workspace name of the snapshot. Check the UID as well when selecting a specific
+                            publication.
                           maxLength: 253
                           type: string
                         uid:
+                          description: |-
+                            Kubernetes UID of the published snapshot. Use it to detect a replacement with the same
+                            name.
                           maxLength: 128
                           type: string
                       required:
@@ -97,6 +127,9 @@ spec:
                       - name
                       - uid
                       type: object
+                    description: |-
+                      Choose one published TableSnapshot for each graph table alias. Use a different
+                      publication when you need different source data.
                     maxProperties: 1024
                     type: object
                 required:
@@ -116,17 +149,27 @@ spec:
             nullable: true
             properties:
               activeBuildRef:
+                description: |-
+                  SnapshotBuild that currently owns the attempt. Inspect its conditions while the snapshot
+                  is building.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   name:
+                    description: Name of the SnapshotBuild attempt. Inspect that resource for its execution state.
                     maxLength: 253
                     type: string
                   ordinal:
+                    description: |-
+                      Attempt number for this snapshot. Compare it with the selected build when inspecting or
+                      retrying an attempt.
                     format: uint32
                     minimum: 1.0
                     type: integer
                   uid:
+                    description: |-
+                      UID of the SnapshotBuild. Match this value to distinguish a specific attempt from a
+                      replacement resource.
                     maxLength: 128
                     type: string
                 required:
@@ -135,6 +178,9 @@ spec:
                 - uid
                 type: object
               conditions:
+                description: |-
+                  Controller checks for this resource. Read the type, status, reason, and observed
+                  generation to diagnose the current state.
                 items:
                   maxProperties: 1024
                   properties:
@@ -171,11 +217,17 @@ spec:
                 maxItems: 8
                 type: array
               dataIdentity:
+                description: |-
+                  Identifies the selected source data. Use the published identity to pin a downstream
+                  operation to this snapshot.
                 maxLength: 71
                 nullable: true
                 pattern: ^sha256:[0-9a-f]{64}$
                 type: string
               diagnostics:
+                description: |-
+                  Controller findings about this resource. Use the message and field, when available, to
+                  locate a validation or execution problem.
                 items:
                   maxProperties: 1024
                   properties:
@@ -194,6 +246,7 @@ spec:
                       nullable: true
                       properties:
                         name:
+                          description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                           maxLength: 253
                           type: string
                       required:
@@ -244,6 +297,7 @@ spec:
                 maxItems: 12
                 type: array
               failure:
+                description: Recorded failure details. Inspect the reason and message to locate the failed operation.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -258,18 +312,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -335,21 +395,34 @@ spec:
                 type: object
               lastAttemptOrdinal:
                 default: 0
+                description: |-
+                  Last allocated attempt number. Compare it with build references to locate the most
+                  recent attempt.
                 format: uint32
                 minimum: 0.0
                 type: integer
               lastBuildRef:
+                description: |-
+                  Most recent build to release the snapshot claim. Inspect that attempt to determine the
+                  outcome.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   name:
+                    description: Name of the SnapshotBuild attempt. Inspect that resource for its execution state.
                     maxLength: 253
                     type: string
                   ordinal:
+                    description: |-
+                      Attempt number for this snapshot. Compare it with the selected build when inspecting or
+                      retrying an attempt.
                     format: uint32
                     minimum: 1.0
                     type: integer
                   uid:
+                    description: |-
+                      UID of the SnapshotBuild. Match this value to distinguish a specific attempt from a
+                      replacement resource.
                     maxLength: 128
                     type: string
                 required:
@@ -358,10 +431,16 @@ spec:
                 - uid
                 type: object
               observedGeneration:
+                description: |-
+                  Resource generation evaluated by the controller. Compare it with metadata.generation to
+                  check whether the status covers the current spec.
                 format: int64
                 nullable: true
                 type: integer
               phase:
+                description: |-
+                  Current stage reported by the controller. Use the conditions or failure details to
+                  diagnose why progress stopped.
                 enum:
                 - Pending
                 - Building
@@ -373,7 +452,9 @@ spec:
                 nullable: true
                 type: string
               publication:
-                description: Stable publication remains readable after build/workflow history is collected.
+                description: |-
+                  Verified snapshot publication. Use its root and result references to locate the
+                  committed snapshot and its data identity.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -395,18 +476,24 @@ spec:
                     maxProperties: 1024
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -421,18 +508,24 @@ spec:
                     maxProperties: 1024
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -447,18 +540,24 @@ spec:
                     maxProperties: 1024
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -479,7 +578,7 @@ spec:
                 - root
                 type: object
               sourceResolution:
-                description: Only complete verified closures may be committed here. Inventories stay in artifacts.
+                description: Recorded source resolution. Inspect it to identify the data selected for this operation.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -508,18 +607,24 @@ spec:
                     maxProperties: 1024
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -538,18 +643,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -574,18 +685,24 @@ spec:
                 nullable: true
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 2048
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:

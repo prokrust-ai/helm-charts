@@ -28,22 +28,35 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for TrainingRunSpec via `CustomResource`
+        description: Configures one training run for a query and graph snapshot and records its progress and results.
         properties:
           spec:
+            description: |-
+              Choose the prediction query and graph snapshot. Set the model and evaluation parameters for
+              one training run.
             maxProperties: 1024
             properties:
               anchors:
+                description: |-
+                  For a temporal task, choose the times at which to build training examples. Omit for a
+                  static task.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   end:
+                    description: |-
+                      Set the exclusive end of the anchor period. Keep each target window within the available
+                      source coverage.
                     maxLength: 16384
                     type: string
                   start:
+                    description: Set the first anchor time. Choose a later start if earlier source history is incomplete.
                     maxLength: 16384
                     type: string
                   step:
+                    description: |-
+                      Set the interval between anchors. A shorter interval gives more observation times in the
+                      same period.
                     maxLength: 16384
                     type: string
                 required:
@@ -53,11 +66,17 @@ spec:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               cpuWorkers:
+                description: |-
+                  Size CPU training for the CPUs available to the pod. Omission uses one worker. For CUDA
+                  training, omit this field or set it to one.
                 format: uint32
                 minimum: 0.0
                 nullable: true
                 type: integer
               evaluationMode:
+                description: |-
+                  Use Full for final evaluation. Use ValidationOnly for model selection when the test set
+                  must stay unscored.
                 enum:
                 - Full
                 - ValidationOnly
@@ -66,47 +85,68 @@ spec:
                 nullable: true
                 type: string
               forecast:
-                description: Per-run forecast generation overrides; absent values use query/default settings.
+                description: |-
+                  Override forecast generation for this run. Omitted fields use query or runtime
+                  defaults.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   forecastLength:
+                    description: |-
+                      Set the number of future time steps to predict. Increase it for a longer forecast
+                      horizon.
                     format: uint32
                     minimum: 0.0
                     nullable: true
                     type: integer
                   lagTimesteps:
+                    description: |-
+                      Choose how many prior time steps contribute lag features. Increase this value to include
+                      more history.
                     format: uint32
                     minimum: 0.0
                     nullable: true
                     type: integer
                   yearOverYear:
+                    description: Enable year-over-year features when the time series has annual seasonality.
                     nullable: true
                     type: boolean
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               graphSnapshotSource:
+                description: |-
+                  Select the graph snapshot for this workload. Use a producer resource to consume its
+                  published output.
                 maxProperties: 1024
                 properties:
                   expected:
+                    description: |-
+                      Supply the expected identities when the workload must use a previously reviewed source
+                      or output.
                     maxProperties: 1024
                     nullable: true
                     properties:
                       output:
+                        description: Pin the resolved output when a producer must return a specific graph snapshot.
                         maxProperties: 1024
                         nullable: true
                         properties:
                           artifactDigest:
+                            description: Use the published artifact digest to require the same artifact bytes.
                             maxLength: 71
                             nullable: true
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                           dataIdentity:
+                            description: |-
+                              Copy the data identity from the expected snapshot publication when the workload must use
+                              that exact dataset.
                             maxLength: 71
                             nullable: true
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                           uid:
+                            description: Copy the snapshot’s Kubernetes UID to require the exact resource instance.
                             maxLength: 128
                             minLength: 1
                             nullable: true
@@ -116,6 +156,7 @@ spec:
                         x-kubernetes-validations:
                         - rule: has(self.artifactDigest) == has(self.dataIdentity)
                       producerUid:
+                        description: Pin the producer’s Kubernetes UID to detect deletion and recreation under the same name.
                         maxLength: 128
                         minLength: 1
                         nullable: true
@@ -123,12 +164,18 @@ spec:
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
                   kind:
+                    description: |-
+                      Use the Kubernetes kind of the selected resource. Supported kinds are GraphSnapshot and
+                      SnapshotPreparation.
                     enum:
                     - SnapshotPreparation
                     - GraphSnapshot
                     maxLength: 16384
                     type: string
                   name:
+                    description: |-
+                      Use the Kubernetes name of that resource in this workspace. Choose another name to use a
+                      different graph snapshot source.
                     maxLength: 253
                     minLength: 1
                     type: string
@@ -140,10 +187,16 @@ spec:
                 x-kubernetes-validations:
                 - rule: self.kind != 'GraphSnapshot' || !has(self.expected) || !has(self.expected.producerUid) || !has(self.expected.output) || !has(self.expected.output.uid) || self.expected.producerUid == self.expected.output.uid
               materializationPlacementTemplateRef:
+                description: |-
+                  Selects an approved materialization template for data preparation Pods. Use it when
+                  preparing training inputs needs a different node pool from model training.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   name:
+                    description: |-
+                      Name of a template in spec.execution.placementTemplates of the workspace
+                      ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
                     maxLength: 63
                     minLength: 1
                     pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
@@ -153,38 +206,71 @@ spec:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               model:
+                description: |-
+                  Choose the model architecture, neighborhood sampling, and optimization settings for this
+                  training job.
                 maxProperties: 1024
                 properties:
                   batchSize:
+                    description: |-
+                      Set the number of examples per training batch. Reduce it if a batch exceeds available
+                      memory.
                     format: int32
                     type: integer
                   dropout:
+                    description: |-
+                      Set the dropout probability during training. Raise it when testing stronger
+                      regularization.
                     format: double
                     type: number
+                  earlyStoppingMinDelta:
+                    description: |-
+                      Require an improvement greater than this absolute difference in the selected score.
+                      Defaults to 0.000001 for TaskLoss and Mae, and zero for NdcgAtK and RecallAtK.
+                    format: double
+                    minimum: 0.0
+                    nullable: true
+                    type: number
                   earlyStoppingPatience:
+                    description: |-
+                      Stop after this many consecutive validation checks without sufficient improvement.
+                      Set zero to disable early stopping when policy allows it. With step-based validation,
+                      several checks may occur in one epoch.
                     format: int32
                     type: integer
                   family:
+                    description: Set HeteroCountTimeV2 explicitly for both CPU and CUDA training.
                     enum:
-                    - HeteroMeanV1
                     - HeteroCountTimeV2
                     maxLength: 16384
                     type: string
                   fanout:
+                    description: |-
+                      Set the number of neighbors sampled at each hop. Supply one count per layer. Smaller
+                      counts reduce work.
                     items:
                       format: int32
                       type: integer
                     maxItems: 256
                     type: array
                   fanoutByEdge:
+                    description: |-
+                      Set per-edge counts when relations need different sample sizes.
+                      Supply one entry for every graph edge type, in ascending ID order.
                     items:
                       maxProperties: 1024
                       properties:
                         edgeTypeId:
+                          description: |-
+                            Use the graph edge type ID for this entry. IDs start at zero and must appear in order
+                            without gaps.
                           format: uint32
                           minimum: 0.0
                           type: integer
                         fanout:
+                          description: |-
+                            Supply one count per layer for this edge type. Use smaller positive counts to sample
+                            fewer neighbors from a dense relation.
                           items:
                             format: int32
                             type: integer
@@ -199,27 +285,59 @@ spec:
                     nullable: true
                     type: array
                   hiddenDimension:
+                    description: Set the width of the hidden representations. A larger width needs more memory.
                     format: int32
                     type: integer
                   layers:
+                    description: Set the number of graph hops. Use another layer to include more distant neighbors.
                     format: int32
                     type: integer
                   learningRate:
+                    description: Set the optimizer step size. Try a smaller rate if training updates are unstable.
                     format: double
                     type: number
                   maxEpochs:
+                    description: |-
+                      Limit the number of passes over the training data. Raise the limit if validation
+                      performance still improves.
                     format: int32
                     type: integer
+                  reportRankingMetrics:
+                    description: |-
+                      Compute full ranking metrics at every validation check for category ranking or
+                      link prediction even when selecting by loss. Omit or set false to avoid these
+                      extra rankings unless the selected metric requires them. Final evaluation is unchanged.
+                    nullable: true
+                    type: boolean
                   temporalStrategy:
+                    description: |-
+                      Choose how to sample neighbors over time. Last favors the latest eligible neighbors.
+                      Uniform samples across eligible neighbors.
                     enum:
                     - Uniform
                     - Last
                     maxLength: 16384
                     type: string
+                  validationIntervalSteps:
+                    description: |-
+                      Validate after each multiple of this many optimizer steps across epochs, as well
+                      as at each epoch end. Omit to validate only at epoch ends. Smaller intervals can
+                      catch earlier checkpoints and increase evaluation cost.
+                    format: uint64
+                    minimum: 1.0
+                    nullable: true
+                    type: integer
                   validationMetric:
+                    description: |-
+                      Choose checkpoints and stop training by this score. Omit to minimize TaskLoss.
+                      Choose Mae to minimize absolute error for regression, or NdcgAtK or RecallAtK
+                      to maximize ranking quality for category ranking and static or temporal link
+                      prediction. The query's TOP sets K. Ranking scores require full validation rankings.
                     enum:
                     - TaskLoss
                     - Mae
+                    - NdcgAtK
+                    - RecallAtK
                     - null
                     maxLength: 16384
                     nullable: true
@@ -238,10 +356,16 @@ spec:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               placementTemplateRef:
+                description: |-
+                  Selects an approved trainer template for training Pods. Use it when the run needs a
+                  particular node pool, such as nodes with the requested accelerators.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   name:
+                    description: |-
+                      Name of a template in spec.execution.placementTemplates of the workspace
+                      ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
                     maxLength: 63
                     minLength: 1
                     pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
@@ -251,9 +375,11 @@ spec:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               queryRef:
+                description: Select the prediction query that defines the training task and target.
                 maxProperties: 1024
                 properties:
                   name:
+                    description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                     maxLength: 253
                     type: string
                 required:
@@ -261,12 +387,18 @@ spec:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               resources:
+                description: |-
+                  Set Kubernetes resource quantities for the training workload. Size them for this
+                  workload and the namespace quota.
                 maxProperties: 1024
                 properties:
                   limits:
                     additionalProperties:
                       maxLength: 16384
                       type: string
+                    description: |-
+                      Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                      quota and allow the work to complete.
                     maxProperties: 1024
                     nullable: true
                     type: object
@@ -275,6 +407,9 @@ spec:
                     additionalProperties:
                       maxLength: 16384
                       type: string
+                    description: |-
+                      Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                      workload.
                     maxProperties: 1024
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
@@ -283,24 +418,38 @@ spec:
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
               seed:
+                description: |-
+                  Set the random seed for the run. Reuse it for repeatable comparisons or vary it to test
+                  sensitivity.
                 maxLength: 16384
                 type: string
               split:
+                description: |-
+                  Divide the examples into training, validation, and test partitions. The three fractions
+                  must sum to one.
                 maxProperties: 1024
                 properties:
                   test:
+                    description: |-
+                      Set the fraction held out for final evaluation. Keep these examples separate from
+                      checkpoint selection.
                     format: double
                     type: number
                   train:
+                    description: |-
+                      Set the fraction of examples used to fit the model. Increase it when the holdout sets
+                      remain large enough.
                     format: double
                     type: number
                   type:
+                    description: Use TemporalRatio for time-ordered examples or HashRatio for a static task.
                     enum:
                     - TemporalRatio
                     - HashRatio
                     maxLength: 16384
                     type: string
                   validation:
+                    description: Set the fraction reserved for model selection and validation metrics.
                     format: double
                     type: number
                 required:
@@ -333,6 +482,9 @@ spec:
             nullable: true
             properties:
               ballista:
+                description: |-
+                  Observations about distributed query attempts and their cleanup. Inspect them before
+                  retrying work with uncertain termination.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -354,6 +506,9 @@ spec:
                 - queryAttemptIds
                 type: object
               conditions:
+                description: |-
+                  Controller checks for this resource. Read the type, status, reason, and observed
+                  generation to diagnose the current state.
                 items:
                   maxProperties: 1024
                   properties:
@@ -390,6 +545,9 @@ spec:
                 maxItems: 8
                 type: array
               diagnostics:
+                description: |-
+                  Controller findings about this resource. Use the message and field, when available, to
+                  locate a validation or execution problem.
                 items:
                   maxProperties: 1024
                   properties:
@@ -408,6 +566,7 @@ spec:
                       nullable: true
                       properties:
                         name:
+                          description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                           maxLength: 253
                           type: string
                       required:
@@ -458,11 +617,15 @@ spec:
                 maxItems: 12
                 type: array
               executionDigest:
+                description: |-
+                  Identifies the resolved inputs for this execution. Compare it when matching an attempt
+                  with its recorded inputs.
                 maxLength: 71
                 nullable: true
                 pattern: ^sha256:[0-9a-f]{64}$
                 type: string
               failure:
+                description: Recorded failure details. Inspect the reason and message to locate the failed operation.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -477,18 +640,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -568,18 +737,24 @@ spec:
                       nullable: true
                       properties:
                         digest:
+                          description: |-
+                            SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                            the artifact.
                           maxLength: 71
                           pattern: ^sha256:[0-9a-f]{64}$
                           type: string
                           x-kubernetes-validations:
                           - rule: self.matches('^sha256:[0-9a-f]{64}$')
                         mediaType:
+                          description: Use the recorded media type to identify the artifact representation.
                           maxLength: 2048
                           type: string
                         sizeBytes:
+                          description: Use the published byte count when verifying a transferred artifact.
                           format: int64
                           type: integer
                         uri:
+                          description: Use this location to identify the published artifact during retrieval or diagnostics.
                           maxLength: 2048
                           type: string
                       required:
@@ -646,26 +821,38 @@ spec:
                 maxItems: 32
                 type: array
               finishedAt:
+                description: |-
+                  Time the controller recorded the terminal outcome. Use it with the start time to
+                  determine elapsed execution time.
                 maxLength: 2048
                 nullable: true
                 type: string
               input:
+                description: |-
+                  Reference to the recorded execution input. Use it to trace the input actually passed to
+                  a workflow.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 2048
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:
@@ -677,11 +864,17 @@ spec:
                 x-kubernetes-validations:
                 - rule: self.sizeBytes >= 0 && self.sizeBytes <= 9007199254740991
               observedGeneration:
+                description: |-
+                  Resource generation evaluated by the controller. Compare it with metadata.generation to
+                  check whether the status covers the current spec.
                 format: int64
                 nullable: true
                 type: integer
               outputs:
                 default: {}
+                description: |-
+                  Published output references. Use these to select a result by identity after the workload
+                  succeeds.
                 maxProperties: 1024
                 properties:
                   model:
@@ -705,6 +898,9 @@ spec:
                     type: object
                 type: object
               phase:
+                description: |-
+                  Current stage reported by the controller. Use the conditions or failure details to
+                  diagnose why progress stopped.
                 enum:
                 - Pending
                 - Validating
@@ -724,6 +920,9 @@ spec:
                 nullable: true
                 type: string
               policyRef:
+                description: |-
+                  Policy revision used for this execution. Inspect it to trace the rules applied to the
+                  workload.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -737,12 +936,18 @@ spec:
                     maxProperties: 1024
                     properties:
                       digest:
+                        description: |-
+                          Use the SHA-256 digest of the artifact at the selected URI to verify the downloaded
+                          bytes.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       uri:
+                        description: |-
+                          Use the immutable URI of the selected artifact. Update it together with its digest when
+                          adopting another version.
                         maxLength: 2048
                         type: string
                     required:
@@ -766,6 +971,9 @@ spec:
                 - uid
                 type: object
               progress:
+                description: |-
+                  Execution progress reported by the workflow. Inspect it to locate work that is waiting
+                  or still running.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -801,6 +1009,9 @@ spec:
                     type: integer
                 type: object
               publication:
+                description: |-
+                  Current publication state. Inspect the committed artifact when selecting the completed
+                  output of this workflow.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -809,18 +1020,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -836,18 +1053,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -870,26 +1093,38 @@ spec:
                 - phase
                 type: object
               recoveryCount:
+                description: |-
+                  Number of recorded recoveries. Inspect it when a workflow repeatedly resumes after a
+                  failure.
                 format: int32
                 nullable: true
                 type: integer
               result:
+                description: |-
+                  Reference to the published result when available. Inspect the artifact to retrieve the
+                  completed output.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 2048
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:
@@ -902,6 +1137,9 @@ spec:
                 - rule: self.sizeBytes >= 0 && self.sizeBytes <= 9007199254740991
               sourceBindings:
                 default: {}
+                description: |-
+                  Resource identities and publications selected from the configured sources. Inspect them
+                  to trace the exact inputs.
                 maxProperties: 1024
                 properties:
                   graphSnapshot:
@@ -914,17 +1152,27 @@ spec:
                         nullable: true
                         properties:
                           artifactDigest:
+                            description: |-
+                              Use the artifact digest from the snapshot publication. This checks that the build
+                              consumes the intended published artifact.
                             maxLength: 71
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                           dataIdentity:
+                            description: Use the data identity from the same publication. This pins the selected source data.
                             maxLength: 71
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                           name:
+                            description: |-
+                              Workspace name of the snapshot. Check the UID as well when selecting a specific
+                              publication.
                             maxLength: 253
                             type: string
                           uid:
+                            description: |-
+                              Kubernetes UID of the published snapshot. Use it to detect a replacement with the same
+                              name.
                             maxLength: 128
                             type: string
                         required:
@@ -1018,9 +1266,13 @@ spec:
                         nullable: true
                         properties:
                           name:
+                            description: |-
+                              Workspace name of the TrainingRun. Use the UID as well when identifying a specific trial
+                              or model producer.
                             maxLength: 253
                             type: string
                           uid:
+                            description: Kubernetes UID of that TrainingRun. Use it to detect a replacement with the same name.
                             maxLength: 128
                             type: string
                         required:
@@ -1032,22 +1284,29 @@ spec:
                     type: object
                 type: object
               sourceResolution:
+                description: Recorded source resolution. Inspect it to identify the data selected for this operation.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   digest:
+                    description: |-
+                      SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                      the artifact.
                     maxLength: 71
                     pattern: ^sha256:[0-9a-f]{64}$
                     type: string
                     x-kubernetes-validations:
                     - rule: self.matches('^sha256:[0-9a-f]{64}$')
                   mediaType:
+                    description: Use the recorded media type to identify the artifact representation.
                     maxLength: 2048
                     type: string
                   sizeBytes:
+                    description: Use the published byte count when verifying a transferred artifact.
                     format: int64
                     type: integer
                   uri:
+                    description: Use this location to identify the published artifact during retrieval or diagnostics.
                     maxLength: 2048
                     type: string
                 required:
@@ -1059,11 +1318,16 @@ spec:
                 x-kubernetes-validations:
                 - rule: self.sizeBytes >= 0 && self.sizeBytes <= 9007199254740991
               startedAt:
+                description: |-
+                  Time the controller recorded the start of execution. Use it when investigating an active
+                  or delayed operation.
                 maxLength: 2048
                 nullable: true
                 type: string
               trainingDiagnostics:
-                description: Registered before dispatch. Contains only storage and execution identities.
+                description: |-
+                  Diagnostics recorded for training. Inspect them to investigate the training inputs,
+                  evaluation, or model result.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -1080,18 +1344,24 @@ spec:
                           nullable: true
                           properties:
                             digest:
+                              description: |-
+                                SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                                the artifact.
                               maxLength: 71
                               pattern: ^sha256:[0-9a-f]{64}$
                               type: string
                               x-kubernetes-validations:
                               - rule: self.matches('^sha256:[0-9a-f]{64}$')
                             mediaType:
+                              description: Use the recorded media type to identify the artifact representation.
                               maxLength: 2048
                               type: string
                             sizeBytes:
+                              description: Use the published byte count when verifying a transferred artifact.
                               format: int64
                               type: integer
                             uri:
+                              description: Use this location to identify the published artifact during retrieval or diagnostics.
                               maxLength: 2048
                               type: string
                           required:
@@ -1154,18 +1424,24 @@ spec:
                         maxProperties: 1024
                         properties:
                           digest:
+                            description: |-
+                              SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                              the artifact.
                             maxLength: 71
                             pattern: ^sha256:[0-9a-f]{64}$
                             type: string
                             x-kubernetes-validations:
                             - rule: self.matches('^sha256:[0-9a-f]{64}$')
                           mediaType:
+                            description: Use the recorded media type to identify the artifact representation.
                             maxLength: 2048
                             type: string
                           sizeBytes:
+                            description: Use the published byte count when verifying a transferred artifact.
                             format: int64
                             type: integer
                           uri:
+                            description: Use this location to identify the published artifact during retrieval or diagnostics.
                             maxLength: 2048
                             type: string
                         required:
@@ -1184,18 +1460,24 @@ spec:
                     maxProperties: 1024
                     properties:
                       generation:
+                        description: |-
+                          Copy the selected resource’s Kubernetes generation to pin the revision that this
+                          operation uses.
                         format: int64
                         type: integer
                       name:
+                        description: Use the name of the selected resource in the workspace.
                         maxLength: 253
                         type: string
                       semanticDigest:
+                        description: Use the published semantic digest to require the reviewed resource definition.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       uid:
+                        description: Copy the selected resource’s Kubernetes UID to detect replacement under the same name.
                         maxLength: 128
                         type: string
                     required:
@@ -1209,6 +1491,9 @@ spec:
                 - store
                 type: object
               workflowRef:
+                description: |-
+                  Reference to the workload workflow. Inspect that workflow when a run waits, fails, or
+                  needs cleanup.
                 maxProperties: 1024
                 nullable: true
                 properties:

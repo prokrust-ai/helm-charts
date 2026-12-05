@@ -28,32 +28,45 @@ spec:
     name: v1beta1
     schema:
       openAPIV3Schema:
-        description: Auto-generated derived type for BallistaClusterSpec via `CustomResource`
+        description: Configures a Ballista scheduler and its executors for distributed workloads.
         properties:
           spec:
+            description: Configure the scheduler and executor capacity that distributed jobs can use.
             maxProperties: 1024
             properties:
               artifactStoreRef:
+                description: |-
+                  Select the workspace ArtifactStore named `default` for distributed inputs and outputs.
+                  The store must be ready before the cluster can use it.
                 maxProperties: 1024
                 properties:
                   name:
+                    description: Kubernetes name of the referenced object in the same namespace. Use its `metadata.name`.
                     maxLength: 253
                     type: string
                 required:
                 - name
                 type: object
               capacity:
+                description: |-
+                  Controls when scheduler and executor pods run. Omit this block to keep fixed capacity,
+                  or use it for on-demand operation.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   idleTimeoutSeconds:
                     default: 180
+                    description: |-
+                      Idle period before an on-demand cluster drains. Use a longer interval for bursts of work
+                      to reduce repeated cold starts.
                     format: uint32
                     minimum: 0.0
                     type: integer
                   mode:
                     default: AlwaysOn
-                    description: Omitted capacity preserves fixed, always-on operation.
+                    description: |-
+                      AlwaysOn keeps the scheduler and executors running. OnDemand starts them for admitted
+                      work and drains them after idle time.
                     enum:
                     - AlwaysOn
                     - OnDemand
@@ -61,18 +74,30 @@ spec:
                     type: string
                 type: object
               executor:
+                description: |-
+                  Sets execution slots, memory pool size, and Kubernetes resources for each executor. Size
+                  one executor before selecting how many replicas to run.
                 maxProperties: 1024
                 properties:
                   memoryPool:
+                    description: |-
+                      Memory budget for an executor's query memory pool. Size it below the container memory
+                      limit to leave room for process overhead.
                     maxLength: 16384
                     type: string
                   resources:
+                    description: |-
+                      Sets Kubernetes resource requests and limits for each Ballista executor. Allow room for
+                      the configured memory pool and execution slots.
                     maxProperties: 1024
                     properties:
                       limits:
                         additionalProperties:
                           maxLength: 16384
                           type: string
+                        description: |-
+                          Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                          quota and allow the work to complete.
                         maxProperties: 1024
                         nullable: true
                         type: object
@@ -80,12 +105,18 @@ spec:
                         additionalProperties:
                           maxLength: 16384
                           type: string
+                        description: |-
+                          Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                          workload.
                         maxProperties: 1024
                         type: object
                     required:
                     - requests
                     type: object
                   vcores:
+                    description: |-
+                      Number of execution slots advertised by one executor. Select a value that its CPU
+                      allocation can sustain.
                     format: int32
                     type: integer
                 required:
@@ -94,13 +125,22 @@ spec:
                 - vcores
                 type: object
               executorImage:
+                description: |-
+                  Container image used by executor pods. Select the executor image published for the
+                  specified Ballista release when provisioning the cluster.
                 maxLength: 16384
                 type: string
               executorPlacementTemplateRef:
+                description: |-
+                  Selects an approved ballistaExecutor template. Use it to place distributed data
+                  workers on nodes with the memory or network access the workload needs.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   name:
+                    description: |-
+                      Name of a template in spec.execution.placementTemplates of the workspace
+                      ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
                     maxLength: 63
                     minLength: 1
                     pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
@@ -109,16 +149,28 @@ spec:
                 - name
                 type: object
               executorReplicas:
+                description: |-
+                  Number of executor pods when the cluster is active. Choose more executors at
+                  provisioning time for workloads with more parallel work.
                 format: int32
                 type: integer
               maxConcurrentProducers:
+                description: |-
+                  Bounds simultaneous producing workloads. Match the Ballista concurrency setting in the
+                  workspace execution policy so both enforce the same limit.
                 format: int32
                 type: integer
               probePlacementTemplateRef:
+                description: |-
+                  Selects an approved ballistaProbe template for cluster checks. Use it when those
+                  Pods need different scheduling rules from the executors.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   name:
+                    description: |-
+                      Name of a template in spec.execution.placementTemplates of the workspace
+                      ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
                     maxLength: 63
                     minLength: 1
                     pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
@@ -127,6 +179,9 @@ spec:
                 - name
                 type: object
               probeResources:
+                description: |-
+                  Sets Kubernetes resource requests and limits for the Ballista readiness probe. Adjust
+                  these when the probe itself cannot be scheduled or lacks resources for its test query.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -134,6 +189,9 @@ spec:
                     additionalProperties:
                       maxLength: 16384
                       type: string
+                    description: |-
+                      Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                      quota and allow the work to complete.
                     maxProperties: 1024
                     nullable: true
                     type: object
@@ -141,22 +199,37 @@ spec:
                     additionalProperties:
                       maxLength: 16384
                       type: string
+                    description: |-
+                      Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                      workload.
                     maxProperties: 1024
                     type: object
                 required:
                 - requests
                 type: object
               release:
+                description: |-
+                  Pins the Ballista runtime contract. This CRD requires 54.1.0. Select compatible
+                  scheduler and executor images for that release.
                 maxLength: 16384
                 type: string
               schedulerImage:
+                description: |-
+                  Container image used by the scheduler pod. Select the scheduler image published for the
+                  specified Ballista release.
                 maxLength: 16384
                 type: string
               schedulerPlacementTemplateRef:
+                description: |-
+                  Selects an approved ballistaScheduler template. Use it to keep the scheduler on
+                  nodes with stable availability while executors use a separate pool.
                 maxProperties: 1024
                 nullable: true
                 properties:
                   name:
+                    description: |-
+                      Name of a template in spec.execution.placementTemplates of the workspace
+                      ProkrustPolicy. Its allowedRoles must include the requesting Pod role.
                     maxLength: 63
                     minLength: 1
                     pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
@@ -165,6 +238,9 @@ spec:
                 - name
                 type: object
               schedulerResources:
+                description: |-
+                  Sets Kubernetes resource requests and limits for the Ballista scheduler. Size the
+                  scheduler separately from the executors that process partitions.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -172,6 +248,9 @@ spec:
                     additionalProperties:
                       maxLength: 16384
                       type: string
+                    description: |-
+                      Set the CPU or memory ceiling for the workload. Choose limits that fit the namespace
+                      quota and allow the work to complete.
                     maxProperties: 1024
                     nullable: true
                     type: object
@@ -179,12 +258,18 @@ spec:
                     additionalProperties:
                       maxLength: 16384
                       type: string
+                    description: |-
+                      Set the minimum CPU and memory that the Kubernetes scheduler must reserve for the
+                      workload.
                     maxProperties: 1024
                     type: object
                 required:
                 - requests
                 type: object
               targetPartitions:
+                description: |-
+                  Target number of query partitions. Choose enough partitions to distribute work across
+                  active executors while avoiding excessive small tasks.
                 format: int32
                 type: integer
             required:
@@ -204,6 +289,9 @@ spec:
             nullable: true
             properties:
               capacity:
+                description: |-
+                  Reported compute capacity for this cluster. Inspect it when a distributed workload waits
+                  for executors.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -266,6 +354,9 @@ spec:
                 - reservations
                 type: object
               conditions:
+                description: |-
+                  Controller checks for this resource. Read the type, status, reason, and observed
+                  generation to diagnose the current state.
                 items:
                   maxProperties: 1024
                   properties:
@@ -302,6 +393,9 @@ spec:
                 maxItems: 8
                 type: array
               endpoints:
+                description: |-
+                  Service endpoints reported for the cluster. Inspect these addresses when diagnosing
+                  scheduler or executor connectivity.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -316,6 +410,9 @@ spec:
                 - workflowRest
                 type: object
               executors:
+                description: |-
+                  Observed executor information. Compare it with the requested executor pool when
+                  diagnosing cluster capacity.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -334,6 +431,7 @@ spec:
                 - readyReplicas
                 type: object
               failure:
+                description: Recorded failure details. Inspect the reason and message to locate the failed operation.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -348,18 +446,24 @@ spec:
                     nullable: true
                     properties:
                       digest:
+                        description: |-
+                          SHA-256 digest of the artifact contents. Compare it with the downloaded bytes to verify
+                          the artifact.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       mediaType:
+                        description: Use the recorded media type to identify the artifact representation.
                         maxLength: 2048
                         type: string
                       sizeBytes:
+                        description: Use the published byte count when verifying a transferred artifact.
                         format: int64
                         type: integer
                       uri:
+                        description: Use this location to identify the published artifact during retrieval or diagnostics.
                         maxLength: 2048
                         type: string
                     required:
@@ -424,14 +528,23 @@ spec:
                 - retryable
                 type: object
               lastProbeTime:
+                description: |-
+                  Time of the last recorded probe. Use it to judge how recent the reported capabilities or
+                  readiness are.
                 maxLength: 2048
                 nullable: true
                 type: string
               observedGeneration:
+                description: |-
+                  Resource generation evaluated by the controller. Compare it with metadata.generation to
+                  check whether the status covers the current spec.
                 format: int64
                 nullable: true
                 type: integer
               phase:
+                description: |-
+                  Current stage reported by the controller. Use the conditions or failure details to
+                  diagnose why progress stopped.
                 enum:
                 - Idle
                 - Starting
@@ -447,6 +560,9 @@ spec:
                 nullable: true
                 type: string
               policyRef:
+                description: |-
+                  Policy revision used for this execution. Inspect it to trace the rules applied to the
+                  workload.
                 maxProperties: 1024
                 nullable: true
                 properties:
@@ -460,12 +576,18 @@ spec:
                     maxProperties: 1024
                     properties:
                       digest:
+                        description: |-
+                          Use the SHA-256 digest of the artifact at the selected URI to verify the downloaded
+                          bytes.
                         maxLength: 71
                         pattern: ^sha256:[0-9a-f]{64}$
                         type: string
                         x-kubernetes-validations:
                         - rule: self.matches('^sha256:[0-9a-f]{64}$')
                       uri:
+                        description: |-
+                          Use the immutable URI of the selected artifact. Update it together with its digest when
+                          adopting another version.
                         maxLength: 2048
                         type: string
                     required:
@@ -489,6 +611,9 @@ spec:
                 - uid
                 type: object
               scheduler:
+                description: |-
+                  Observed scheduler information. Inspect it when executors or distributed queries cannot
+                  connect.
                 maxProperties: 1024
                 nullable: true
                 properties:
