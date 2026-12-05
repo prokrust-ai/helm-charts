@@ -1,4 +1,4 @@
-supportedSystemVersion: 0.34.0-rc.6
+supportedSystemVersion: 0.35.0-rc.1
 connectors:
   enabled: false
   connectionResources: []
@@ -67,11 +67,11 @@ legacyWorkflowTemplates:
   enabled: false
 serving:
   enabled: false
-  componentVersion: 0.12.0-rc.1
+  componentVersion: 0.12.0-rc.2
   images:
     modelServer:
       repository: ar.prokrust.io/prokrust/model-server
-      digest: sha256:a2f2b3cae9eb70dd454b4eac5858492bb5c6b0dcb8ee5c7c6dbbe9c901c7f563
+      digest: sha256:bef2f1673f2c395c64b85be284953186d19c1c5f68ec2fae33ccad89e1da732f
       pullPolicy: IfNotPresent
 workspace: {}
 policy:
@@ -90,29 +90,29 @@ access:
   serviceAccounts: []
   bindings: {}
 data-job:
-  componentVersion: 0.14.0-rc.2
+  componentVersion: 0.14.0-rc.3
   images:
     dataJob:
       repository: ar.prokrust.io/prokrust/data-job
-      digest: sha256:e5071272706986fd5ec73b1cfd05cc97f1da3da0e4d73c22454ec62f5a0a696a
+      digest: sha256:0d45fbb5d41638af6fdb5335a4e5e8885667d6a84f11e5855039aa517f0d11ee
       pullPolicy: IfNotPresent
 trainer:
-  componentVersion: 0.16.0-rc.3
+  componentVersion: 0.17.0-rc.1
   images:
     trainer:
       repository: ar.prokrust.io/prokrust/trainer
-      digest: sha256:0144df6e22c5c04a810acb1b8510d7a2be02c05ceb583c26268f92819186f39b
+      digest: sha256:be2a6337ad41189ddd238c3ad3ccc6055c690c55d97d3954ae79311062670569
       pullPolicy: IfNotPresent
     trainerCuda:
       repository: ar.prokrust.io/prokrust/trainer-cuda
-      digest: sha256:4fde80bccefbe64107798b348dc255770523eb84292a446cfabb68336ad5635e
+      digest: sha256:3a1f36c8187f1cd315181d5069183b7063883cf50b376522bb41ca97b9e9a9cb
       pullPolicy: IfNotPresent
 batch-predictor:
-  componentVersion: 0.12.0-rc.1
+  componentVersion: 0.12.0-rc.2
   images:
     batchPredictor:
       repository: ar.prokrust.io/prokrust/batch-predictor
-      digest: sha256:ac423747369445a3cb620914c5436fb0e39af0d7f180b7da1d7b4bf453c8ae08
+      digest: sha256:75c3043ce1bb7a495786a7aca26f472a227ea10c2c2d40f2c83824ae34f884fe
       pullPolicy: IfNotPresent
 ballista:
   componentVersion: 0.4.1-rc.1
