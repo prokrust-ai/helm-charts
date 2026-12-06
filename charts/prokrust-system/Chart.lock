@@ -1,6 +1,6 @@
 dependencies:
 - name: web-api
   repository: ''
-  version: 0.34.0-rc.1
-digest: sha256:291a81e2daa557b0d65355cdb0fcb667518fafb89e890ce0671e68481da1d180
+  version: 0.35.0-rc.1
+digest: sha256:4401fbe45c88e72227d76c24f946cbfdaffb344a2ad936cc8e32cf6f6c505e79
 generated: '1970-01-01T00:00:00Z'
