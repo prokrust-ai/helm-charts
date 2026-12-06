@@ -1310,10 +1310,15 @@ spec:
                         maxLength: 16384
                         type: string
                       batchPredictor:
-                        description: |-
-                          Select the release image for the batch prediction worker. Update the image reference
-                          when adopting a compatible build for that workload.
+                        description: Select the CPU batch prediction worker from the installed release.
                         maxLength: 16384
+                        type: string
+                      batchPredictorCuda:
+                        description: |-
+                          Pin the CUDA batch prediction image by digest from the same release. Omit this
+                          reference to disable GPU PredictionRuns in this workspace.
+                        maxLength: 16384
+                        nullable: true
                         type: string
                       dataJob:
                         description: |-

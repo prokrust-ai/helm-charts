@@ -375,8 +375,10 @@ spec:
                 type: string
               predictorResources:
                 description: |-
-                  Set Kubernetes resource quantities for the batch predictor. Size them for this workload
-                  and the namespace quota.
+                  Override resources for scoring only. For exact link prediction with Last sampling,
+                  set nvidia.com/gpu to "1" in both requests and limits to select the workspace’s
+                  CUDA predictor. Keep spec.resources CPU-only for materialization. Omit this override
+                  to use spec.resources for scoring.
                 maxProperties: 1024
                 nullable: true
                 properties:
