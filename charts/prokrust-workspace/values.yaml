@@ -1,4 +1,4 @@
-supportedSystemVersion: 0.35.0-rc.1
+supportedSystemVersion: 0.36.0-rc.1
 connectors:
   enabled: false
   connectionResources: []
@@ -67,11 +67,11 @@ legacyWorkflowTemplates:
   enabled: false
 serving:
   enabled: false
-  componentVersion: 0.12.0-rc.2
+  componentVersion: 0.12.0-rc.3
   images:
     modelServer:
       repository: ar.prokrust.io/prokrust/model-server
-      digest: sha256:bef2f1673f2c395c64b85be284953186d19c1c5f68ec2fae33ccad89e1da732f
+      digest: sha256:efbdbc4b9a09307d84b4bc45b1334edaf8f262fcb36edc75233df97fa20acbbc
       pullPolicy: IfNotPresent
 workspace: {}
 policy:
@@ -90,11 +90,11 @@ access:
   serviceAccounts: []
   bindings: {}
 data-job:
-  componentVersion: 0.14.0-rc.3
+  componentVersion: 0.14.0-rc.4
   images:
     dataJob:
       repository: ar.prokrust.io/prokrust/data-job
-      digest: sha256:0d45fbb5d41638af6fdb5335a4e5e8885667d6a84f11e5855039aa517f0d11ee
+      digest: sha256:b22ce7413eb59cdcd17b9c87eb600a802ba36ff75749d9ab4e3a9995c8df98e8
       pullPolicy: IfNotPresent
 trainer:
   componentVersion: 0.17.0-rc.1
