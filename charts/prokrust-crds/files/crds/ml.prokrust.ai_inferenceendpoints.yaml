@@ -223,6 +223,67 @@ spec:
                 - min
                 type: object
                 x-kubernetes-preserve-unknown-fields: true
+              requestContext:
+                description: |-
+                  Allow request-local facts for a temporal model other than a forecast. Link models
+                  require HistoricalOnly. Omit to serve only observations from the pinned graph.
+                maxProperties: 1024
+                nullable: true
+                properties:
+                  excludeContextCandidates:
+                    description: |-
+                      For temporal links, exclude candidates referenced by submitted rows on the target
+                      relation before selecting the top K. Omit or set false to allow repeat purchases.
+                    nullable: true
+                    type: boolean
+                  maxBytes:
+                    description: Limit the total UTF-8 bytes of serialized context across all examples in one request.
+                    format: uint32
+                    maximum: 1048576.0
+                    minimum: 1.0
+                    type: integer
+                  maxStalenessSeconds:
+                    description: |-
+                      Permit this many seconds of missing base history after the graph's coverage end.
+                      Omit or set zero to require complete coverage through the observation.
+                    format: uint32
+                    maximum: 2592000.0
+                    minimum: 0.0
+                    nullable: true
+                    type: integer
+                  tables:
+                    description: Allow only these model-approved tables. List each alias once.
+                    items:
+                      description: Limit the request-local facts an inference client can supply for one table.
+                      maxProperties: 1024
+                      properties:
+                        alias:
+                          description: Graph table alias permitted by the selected model's input contract.
+                          maxLength: 63
+                          minLength: 1
+                          pattern: ^[a-z0-9_-]+$
+                          type: string
+                        maxRows:
+                          description: Maximum rows from this table for one example. Use a smaller limit for sparse events.
+                          format: uint32
+                          maximum: 1024.0
+                          minimum: 1.0
+                          type: integer
+                      required:
+                      - alias
+                      - maxRows
+                      type: object
+                      x-kubernetes-preserve-unknown-fields: true
+                    maxItems: 16
+                    minItems: 1
+                    type: array
+                required:
+                - maxBytes
+                - tables
+                type: object
+                x-kubernetes-preserve-unknown-fields: true
+                x-kubernetes-validations:
+                - rule: self.tables.all(t, self.tables.filter(u, u.alias == t.alias).size() == 1)
               resources:
                 description: |-
                   Set Kubernetes resource quantities for each serving replica. Size them for this workload

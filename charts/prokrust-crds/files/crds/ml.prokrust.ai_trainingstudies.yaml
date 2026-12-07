@@ -280,26 +280,53 @@ spec:
                     properties:
                       end:
                         description: |-
-                          Set the exclusive end of the anchor period. Keep each target window within the available
-                          source coverage.
+                          Exclusive end of the observation range. Keep each future target window within
+                          complete source coverage.
                         maxLength: 16384
                         type: string
+                      event:
+                        description: Select one observation per distinct entity and event time instead of using a step.
+                        maxProperties: 1024
+                        nullable: true
+                        properties:
+                          entityRelation:
+                            description: Name of the forward Graph relation from the event table to the query's root table.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9_-]+$
+                            type: string
+                          table:
+                            description: Alias in the query Graph of a table with a primary key and row event time.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-z0-9_-]+$
+                            type: string
+                        required:
+                        - entityRelation
+                        - table
+                        type: object
+                        x-kubernetes-preserve-unknown-fields: true
+                        x-kubernetes-validations:
+                        - rule: '!self.entityRelation.endsWith(''__reverse'')'
                       start:
-                        description: Set the first anchor time. Choose a later start if earlier source history is incomplete.
+                        description: Inclusive beginning of the observation range as an RFC 3339 timestamp.
                         maxLength: 16384
                         type: string
                       step:
                         description: |-
-                          Set the interval between anchors. A shorter interval gives more observation times in the
-                          same period.
+                          Use a positive interval in minutes, hours, days or months, such as 30d.
+                          Omit when selecting observations from events.
                         maxLength: 16384
+                        nullable: true
+                        pattern: ^0*[1-9][0-9]*(m|h|d|mo)$
                         type: string
                     required:
                     - end
                     - start
-                    - step
                     type: object
                     x-kubernetes-preserve-unknown-fields: true
+                    x-kubernetes-validations:
+                    - rule: has(self.step) != has(self.event)
                   cpuWorkers:
                     description: |-
                       Size CPU training for the CPUs available to the pod. Omission uses one worker. For CUDA
@@ -463,7 +490,10 @@ spec:
                         format: int32
                         type: integer
                       family:
-                        description: Set HeteroCountTimeV2 explicitly for both CPU and CUDA training.
+                        default: HeteroCountTimeV2
+                        description: |-
+                          Omit to use HeteroCountTimeV2 for CPU or CUDA training. Existing manifests may
+                          specify the same family explicitly.
                         enum:
                         - HeteroCountTimeV2
                         maxLength: 16384
@@ -526,6 +556,24 @@ spec:
                           performance still improves.
                         format: int32
                         type: integer
+                      relationVisibility:
+                        description: Control access to earlier links on the target relation. Omit to keep it masked.
+                        maxProperties: 1024
+                        nullable: true
+                        properties:
+                          targetRelation:
+                            description: |-
+                              Masked excludes the predicted relation. HistoricalOnly permits links known by
+                              the observation time for temporal link prediction with a strictly future target.
+                            enum:
+                            - Masked
+                            - HistoricalOnly
+                            maxLength: 16384
+                            type: string
+                        required:
+                        - targetRelation
+                        type: object
+                        x-kubernetes-preserve-unknown-fields: true
                       reportRankingMetrics:
                         description: |-
                           Compute full ranking metrics at every validation check for category ranking or
@@ -570,7 +618,6 @@ spec:
                     - batchSize
                     - dropout
                     - earlyStoppingPatience
-                    - family
                     - fanout
                     - hiddenDimension
                     - layers
@@ -690,6 +737,8 @@ spec:
                 x-kubernetes-validations:
                 - rule: self.model.layers == self.model.fanout.size()
                 - rule: '!has(self.forecast) || ((!has(self.forecast.forecastLength) || (self.forecast.forecastLength >= 1 && self.forecast.forecastLength <= 10000)) && (!has(self.forecast.lagTimesteps) || self.forecast.lagTimesteps >= 1))'
+                - rule: '!has(self.model.relationVisibility) || self.model.relationVisibility.targetRelation == ''Masked'' || has(self.anchors)'
+                - rule: (has(self.anchors) && self.split.type == 'TemporalRatio') || (!has(self.anchors) && self.split.type == 'HashRatio')
             required:
             - grid
             - maxTrials
