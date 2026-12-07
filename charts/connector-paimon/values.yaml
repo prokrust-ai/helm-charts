@@ -1,6 +1,6 @@
-controllerImage: ar.prokrust.io/prokrust/connector-paimon@sha256:f35a5f1a6ef3a8cbe4dbae6371f6e1c7bea9dfb40fbfee37489e622e3ba92615
-runtimeImage: ar.prokrust.io/prokrust/connector-paimon@sha256:f35a5f1a6ef3a8cbe4dbae6371f6e1c7bea9dfb40fbfee37489e622e3ba92615
-descriptorDigest: sha256:389707f2cb21c8b26f2d412237d0f47fc05577e177231fb7d626922fbc37db19
+controllerImage: ar.prokrust.io/prokrust/connector-paimon@sha256:32aefe803336845aa89dbd41e74f2ff172b5f43c988638425fd0315cd49f53a1
+runtimeImage: ar.prokrust.io/prokrust/connector-paimon@sha256:32aefe803336845aa89dbd41e74f2ff172b5f43c988638425fd0315cd49f53a1
+descriptorDigest: sha256:a07737cb87402284a19ead9e09a173511e4414d1cdedc91edf072f64719dfad8
 imagePullSecrets: []
 nodeSelector: {}
 tolerations: []
