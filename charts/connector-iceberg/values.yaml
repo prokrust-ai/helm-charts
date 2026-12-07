@@ -1,6 +1,6 @@
-controllerImage: ar.prokrust.io/prokrust/connector-iceberg@sha256:753edfc9aa1e9d13a22f8c01c5052b39163c10286391d18253d41a0d4505d0ec
-runtimeImage: ar.prokrust.io/prokrust/connector-iceberg@sha256:753edfc9aa1e9d13a22f8c01c5052b39163c10286391d18253d41a0d4505d0ec
-descriptorDigest: sha256:78bf5576f9789aa018d2761bdcd1a90c20e46eccde8480884bb1fa50b230ca46
+controllerImage: ar.prokrust.io/prokrust/connector-iceberg@sha256:f8728c824feb91ee1cb813aa9da4ac14e296cad26e25b56ce6ff8d0594822c38
+runtimeImage: ar.prokrust.io/prokrust/connector-iceberg@sha256:f8728c824feb91ee1cb813aa9da4ac14e296cad26e25b56ce6ff8d0594822c38
+descriptorDigest: sha256:03efce302c071c30ac0e0d80c63d9662021d2bbcc91075409d36137e09387c50
 imagePullSecrets: []
 nodeSelector: {}
 tolerations: []
