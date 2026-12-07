@@ -1,6 +1,6 @@
-controllerImage: ar.prokrust.io/prokrust/connector-synthetic@sha256:176361ae9799813ae26db6155c153219b6cceac343882793bbf88b66d9e546e6
-runtimeImage: ar.prokrust.io/prokrust/connector-synthetic@sha256:176361ae9799813ae26db6155c153219b6cceac343882793bbf88b66d9e546e6
-descriptorDigest: sha256:5fa2c1d1cf48f1ddf06b7ef35b95a7bcd9f735f8b60d68eb5acdada158dbbe73
+controllerImage: ar.prokrust.io/prokrust/connector-synthetic@sha256:103ddc4c6064509a84d97e3098ce244b6a9a6fca46211306562eda94c48315a5
+runtimeImage: ar.prokrust.io/prokrust/connector-synthetic@sha256:103ddc4c6064509a84d97e3098ce244b6a9a6fca46211306562eda94c48315a5
+descriptorDigest: sha256:8310a382ad927f8024b9640e3c2653e1e3ecdac4d81a507e96297472d3b2355f
 imagePullSecrets: []
 nodeSelector: {}
 tolerations: []
