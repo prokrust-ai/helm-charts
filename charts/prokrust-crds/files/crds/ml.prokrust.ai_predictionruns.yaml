@@ -43,6 +43,40 @@ spec:
                 maxLength: 16384
                 nullable: true
                 type: string
+              expertOverrides:
+                description: |-
+                  Adjust trained expert strengths for this prediction. Omit to keep the model's
+                  strengths. Each supplied value must be between zero and one. Requires a temporal
+                  mixture model and cannot re-enable a signal trained at zero.
+                maxProperties: 1024
+                properties:
+                  discovery:
+                    description: |-
+                      Multiply the learned odds of first-time links relative to previously linked pairs.
+                      Zero restricts results to previously linked pairs.
+                    format: double
+                    maximum: 1.0
+                    minimum: 0.0
+                    type: number
+                  repeat:
+                    description: |-
+                      Multiply the learned odds of previously linked pairs relative to first-time links.
+                      Zero restricts results to first-time links.
+                    format: double
+                    maximum: 1.0
+                    minimum: 0.0
+                    type: number
+                  seasonality:
+                    description: Scale the learned share of the seasonal score. Zero disables the seasonal signal.
+                    format: double
+                    maximum: 1.0
+                    minimum: 0.0
+                    type: number
+                type: object
+                x-kubernetes-preserve-unknown-fields: true
+                x-kubernetes-validations:
+                - rule: has(self.repeat) || has(self.discovery) || has(self.seasonality)
+                - rule: '!has(self.repeat) || !has(self.discovery) || self.repeat > 0.0 || self.discovery > 0.0'
               graphSnapshotSource:
                 description: |-
                   Select the graph snapshot for this workload. Use a producer resource to consume its
@@ -460,6 +494,7 @@ spec:
             x-kubernetes-preserve-unknown-fields: true
             x-kubernetes-validations:
             - rule: self.output.partitionCount > 0
+            - rule: '!has(self.expertOverrides) || has(self.anchorTime)'
           status:
             maxProperties: 1024
             nullable: true
