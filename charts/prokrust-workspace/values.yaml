@@ -1,4 +1,4 @@
-supportedSystemVersion: 0.38.0-rc.1
+supportedSystemVersion: 0.38.0-rc.2
 connectors:
   enabled: false
   connectionResources: []
@@ -67,11 +67,11 @@ legacyWorkflowTemplates:
   enabled: false
 serving:
   enabled: false
-  componentVersion: 0.14.0-rc.1
+  componentVersion: 0.14.0-rc.2
   images:
     modelServer:
       repository: ar.prokrust.io/prokrust/model-server
-      digest: sha256:493e0f2f660caf5265cd0bba9f007d5864b960a527e216e0b477abb32a184f49
+      digest: sha256:3985f3061473966051d4c5e521a937b11468f8542f7bd6f2a2a2d39ffe7a016c
       pullPolicy: IfNotPresent
 workspace: {}
 policy:
@@ -97,26 +97,26 @@ data-job:
       digest: sha256:92b0704ae46073f26b5be132709a240034bd9064f7119b06d839dcd1bd95b55b
       pullPolicy: IfNotPresent
 trainer:
-  componentVersion: 0.18.0-rc.1
+  componentVersion: 0.18.0-rc.2
   images:
     trainer:
       repository: ar.prokrust.io/prokrust/trainer
-      digest: sha256:ef14050cb400e325dece92ea35712b258c34978fb4a69b4849923565ffc0d529
+      digest: sha256:9e4535fd47786722f4c06a824760dcd45a7ce5412a7e17eab917d363af2fc684
       pullPolicy: IfNotPresent
     trainerCuda:
       repository: ar.prokrust.io/prokrust/trainer-cuda
-      digest: sha256:6906a0f74d9f7e0f741278759be6b0a81786d3b25af64668f8c75905306c2cf9
+      digest: sha256:2b8d9f97389aaa42ff7f30c4c9ba5e06a073fe03df9f705691d35df924534ced
       pullPolicy: IfNotPresent
 batch-predictor:
-  componentVersion: 0.14.0-rc.1
+  componentVersion: 0.14.0-rc.2
   images:
     batchPredictor:
       repository: ar.prokrust.io/prokrust/batch-predictor
-      digest: sha256:c4fc15437028d25cd2ee0d673739ab7db51111f011ddccb22a8760c062636476
+      digest: sha256:fbdd37c3cd46c9abc10d9c3c5cea9fc375bd6da0b1b37857aa8fbe35bfe758f4
       pullPolicy: IfNotPresent
     batchPredictorCuda:
       repository: ar.prokrust.io/prokrust/batch-predictor-cuda
-      digest: sha256:ad0e806904ef25e7341420581b3ccfc78685c514d22ec7c46768cff027b37cb7
+      digest: sha256:b97d9d3440bf7cae2f77170dd5ccbe81eba6bd21c5af45992ebe18a2cde771fb
       pullPolicy: IfNotPresent
 ballista:
   componentVersion: 0.4.1-rc.2
