@@ -1,4 +1,4 @@
-supportedSystemVersion: 0.37.0-rc.1
+supportedSystemVersion: 0.38.0-rc.1
 connectors:
   enabled: false
   connectionResources: []
@@ -67,11 +67,11 @@ legacyWorkflowTemplates:
   enabled: false
 serving:
   enabled: false
-  componentVersion: 0.13.0-rc.1
+  componentVersion: 0.14.0-rc.1
   images:
     modelServer:
       repository: ar.prokrust.io/prokrust/model-server
-      digest: sha256:f075507d416b4bcc660af9959645d9e2e1731d3522231aa53d1805623872988f
+      digest: sha256:493e0f2f660caf5265cd0bba9f007d5864b960a527e216e0b477abb32a184f49
       pullPolicy: IfNotPresent
 workspace: {}
 policy:
@@ -90,33 +90,33 @@ access:
   serviceAccounts: []
   bindings: {}
 data-job:
-  componentVersion: 0.14.0-rc.6
+  componentVersion: 0.15.0-rc.1
   images:
     dataJob:
       repository: ar.prokrust.io/prokrust/data-job
-      digest: sha256:ab0ec909af01fbafa7e6c3a21de00c9cef1240b1ccbbaaefdbb6b58fcd1fa4d5
+      digest: sha256:92b0704ae46073f26b5be132709a240034bd9064f7119b06d839dcd1bd95b55b
       pullPolicy: IfNotPresent
 trainer:
-  componentVersion: 0.17.0-rc.2
+  componentVersion: 0.18.0-rc.1
   images:
     trainer:
       repository: ar.prokrust.io/prokrust/trainer
-      digest: sha256:a9f0452dde8779ff181c8335ed56cf996aa639aef8eedca595f0167dbc7ccd6d
+      digest: sha256:ef14050cb400e325dece92ea35712b258c34978fb4a69b4849923565ffc0d529
       pullPolicy: IfNotPresent
     trainerCuda:
       repository: ar.prokrust.io/prokrust/trainer-cuda
-      digest: sha256:1f53169e0492e32bde8562b1b937205ce5b9d90e45925096f8f64f499e149b65
+      digest: sha256:6906a0f74d9f7e0f741278759be6b0a81786d3b25af64668f8c75905306c2cf9
       pullPolicy: IfNotPresent
 batch-predictor:
-  componentVersion: 0.13.0-rc.2
+  componentVersion: 0.14.0-rc.1
   images:
     batchPredictor:
       repository: ar.prokrust.io/prokrust/batch-predictor
-      digest: sha256:39ea5dfdc4b1fdc15a7c3e87be6df10c4c349b9cb8e4d60aef1055eb83092ba0
+      digest: sha256:c4fc15437028d25cd2ee0d673739ab7db51111f011ddccb22a8760c062636476
       pullPolicy: IfNotPresent
     batchPredictorCuda:
       repository: ar.prokrust.io/prokrust/batch-predictor-cuda
-      digest: sha256:7cb8b8527bffc066b651e402e437ab697ec5533ef96620d7aa69275178aadc9f
+      digest: sha256:ad0e806904ef25e7341420581b3ccfc78685c514d22ec7c46768cff027b37cb7
       pullPolicy: IfNotPresent
 ballista:
   componentVersion: 0.4.1-rc.2
