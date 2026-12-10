@@ -94,14 +94,14 @@ artifactCredentials:
   secretAccessKeyKey: AWS_SECRET_ACCESS_KEY
 producerProvenance:
   dataJob:
-    version: 0.15.0-rc.1
+    version: 0.15.0-rc.2
     images:
-    - ar.prokrust.io/prokrust/data-job@sha256:92b0704ae46073f26b5be132709a240034bd9064f7119b06d839dcd1bd95b55b
+    - ar.prokrust.io/prokrust/data-job@sha256:f49ebd5a627040bc48ff24365cd04df365d42135b8fd84bb89075d731c70faf1
   trainer:
-    version: 0.18.0-rc.2
+    version: 0.18.0-rc.3
     images:
-    - ar.prokrust.io/prokrust/trainer-cuda@sha256:2b8d9f97389aaa42ff7f30c4c9ba5e06a073fe03df9f705691d35df924534ced
-    - ar.prokrust.io/prokrust/trainer@sha256:9e4535fd47786722f4c06a824760dcd45a7ce5412a7e17eab917d363af2fc684
+    - ar.prokrust.io/prokrust/trainer-cuda@sha256:17bb9d15843c7bb964621198030e111ff06bfa3cd758b51603b7cf146faed4ba
+    - ar.prokrust.io/prokrust/trainer@sha256:44291021751e5ba3c17e8645ac6777d91c6407dc485c2b2867e7284fed8ada76
   batchPredictor:
     version: 0.14.0-rc.2
     images:
@@ -109,9 +109,9 @@ producerProvenance:
     - ar.prokrust.io/prokrust/batch-predictor@sha256:fbdd37c3cd46c9abc10d9c3c5cea9fc375bd6da0b1b37857aa8fbe35bfe758f4
 components:
   data-job:
-    version: 0.15.0-rc.1
+    version: 0.15.0-rc.2
   trainer:
-    version: 0.18.0-rc.2
+    version: 0.18.0-rc.3
   batch-predictor:
     version: 0.14.0-rc.2
   serving:
