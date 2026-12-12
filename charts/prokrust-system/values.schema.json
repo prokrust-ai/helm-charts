@@ -6,9 +6,22 @@
     "images",
     "controllers",
     "artifactCredentials",
-    "producerProvenance"
+    "producerProvenance",
+    "releaseVerification"
   ],
   "properties": {
+    "releaseVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "evidenceSecret", "trustRevision", "trustDigest", "manifestDigest"],
+      "properties": {
+        "mode": {"type": "string", "enum": ["audit", "enforce"]},
+        "evidenceSecret": {"type": "string", "maxLength": 63, "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},
+        "trustRevision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "trustDigest": {"type": "string", "pattern": "^(sha256:[a-f0-9]{64})?$"},
+        "manifestDigest": {"type": "string", "pattern": "^(sha256:[a-f0-9]{64})?$"}
+      }
+    },
     "licensing": {
       "type": "object",
       "properties": {

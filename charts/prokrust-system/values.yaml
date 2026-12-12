@@ -1,3 +1,9 @@
+releaseVerification:
+  mode: enforce
+  evidenceSecret: prokrust-release-evidence
+  trustRevision: 1
+  trustDigest: ''
+  manifestDigest: ''
 connectors:
   discovery:
     enabled: false
@@ -62,7 +68,7 @@ global:
 images:
   operator:
     repository: ar.prokrust.io/prokrust/operator
-    digest: sha256:985bafbcd99b4b42f041d6ae562fdd807047dbdd1fe6501a946bd07095209f94
+    digest: sha256:4b7e5de419f9704188014af3266653fe2bb7f5317681006cc89c85522d6411a0
     pullPolicy: IfNotPresent
 controllers:
   applicationReplicas: 1

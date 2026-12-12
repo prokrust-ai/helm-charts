@@ -1,4 +1,4 @@
-{{- $secretNames := list .Values.licensing.credentialSecret .Values.licensing.identitySecret .Values.licensing.entitlementSecret .Values.licensing.webhook.tlsSecret .Values.licensing.startup.tlsSecret "prokrust-license-challenge" -}}
+{{- $secretNames := list .Values.releaseVerification.evidenceSecret .Values.licensing.credentialSecret .Values.licensing.identitySecret .Values.licensing.entitlementSecret .Values.licensing.webhook.tlsSecret .Values.licensing.startup.tlsSecret "prokrust-license-challenge" -}}
 {{- if ne (len $secretNames) (len (uniq $secretNames)) -}}
 {{- fail "licensing credentials, controller TLS and controller-owned Secret names must be distinct" -}}
 {{- end -}}

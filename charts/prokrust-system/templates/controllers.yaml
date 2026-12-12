@@ -1,3 +1,9 @@
+{{- $proof := omit .Values.releaseVerification "evidenceSecret" -}}
+{{- $_ := set $proof "version" .Chart.Version -}}
+{{- $_ := set $proof "operator" (include "operator.image" .Values.images.operator) -}}
+{{- $_ := set $proof "crdBundleSha256" (.Values.crdBundleSha256 | default "") -}}
+{{- $webImages := (index .Values "web-api").images | default dict -}}
+{{- $_ := set $proof "webApi" (include "operator.image" ($webImages.webApi | default dict)) -}}
 {{- $registry := include "operator.connectorRegistry" . | fromJson -}}
 {{- $awsIdentity := .Values.artifactCredentials.workloadIdentity -}}
 {{- if $awsIdentity -}}
@@ -50,6 +56,8 @@ spec:
           imagePullPolicy: {{ .Values.images.operator.pullPolicy }}
           args: ["--role", "application", "--namespace", "$(RP_POD_NAMESPACE)"]
           env:
+            - name: PROKRUST_RELEASE_VERIFICATION
+              value: {{ $proof | toJson | quote }}
             {{- include "operator.profilingEnv" . | nindent 12 }}
             - name: PROKRUST_WORKFLOW_INTEGRITY_ENABLED
               value: {{ .Values.workflowIntegrity.enabled | quote }}
@@ -152,6 +160,7 @@ spec:
             readOnlyRootFilesystem: true
             capabilities: {drop: ["ALL"]}
           volumeMounts:
+            - {name: release-evidence, mountPath: /var/run/prokrust-release, readOnly: true}
             {{- range $i, $slug := $registry.providers }}
             - {name: connector-registry-{{ $i }}, mountPath: /etc/prokrust/connectors/{{ $slug }}, readOnly: true}
             {{- end }}
@@ -168,6 +177,13 @@ spec:
             - {name: gcp-federation, mountPath: /var/run/prokrust/gcp, readOnly: true}
             {{- end }}
       volumes:
+        # The controllers must remain available for cleanup and licensing if
+        # evidence is missing. Enforcement denies new work in that state.
+        - name: release-evidence
+          secret:
+            secretName: {{ .Values.releaseVerification.evidenceSecret | quote }}
+            optional: true
+            items: [{key: evidence.json, path: evidence.json}]
         {{- range $i, $slug := $registry.providers }}
         - name: connector-registry-{{ $i }}
           configMap: {name: prokrust-connector-{{ $slug }}-registry, optional: true}
@@ -258,6 +274,8 @@ spec:
           imagePullPolicy: {{ .Values.images.operator.pullPolicy }}
           args: ["--role", "ballista-cluster", "--namespace", "$(RP_POD_NAMESPACE)"]
           env:
+            - name: PROKRUST_RELEASE_VERIFICATION
+              value: {{ $proof | toJson | quote }}
             - name: PROKRUST_CONNECTORS_ENABLED
               value: {{ $registry.enabled | quote }}
             {{- with .Values.global.awsRegion }}
@@ -303,7 +321,15 @@ spec:
             readOnlyRootFilesystem: true
             capabilities: {drop: ["ALL"]}
           volumeMounts:
+            - {name: release-evidence, mountPath: /var/run/prokrust-release, readOnly: true}
             - {name: tmp, mountPath: /tmp}
       volumes:
+        # The controllers must remain available for cleanup and licensing if
+        # evidence is missing. Enforcement denies new work in that state.
+        - name: release-evidence
+          secret:
+            secretName: {{ .Values.releaseVerification.evidenceSecret | quote }}
+            optional: true
+            items: [{key: evidence.json, path: evidence.json}]
         - name: tmp
           emptyDir: {sizeLimit: 64Mi}

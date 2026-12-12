@@ -56,7 +56,7 @@
     },
     {
       "conditionType": "DependenciesReady",
-      "guidance": "Read the message. Check the namespace and name for a missing service account or the required digest for an image error. For a placement error, check the role in spec.execution.placementDefaults and the named template in spec.execution.placementTemplates.",
+      "guidance": "Read the message. For release verification failures, check the System releaseVerification pins, evidence.json, trust expiration and the selected policy image and lock digests. Check the namespace and name for a missing service account or the required digest for an image error. For a placement error, check the role in spec.execution.placementDefaults and the named template in spec.execution.placementTemplates.",
       "reason": "DependencyNotReady",
       "status": "False"
     },
@@ -68,7 +68,7 @@
     },
     {
       "conditionType": "Ready",
-      "guidance": "Read the message. Check the namespace and name for a missing service account or the required digest for an image error. For a placement error, check the role in spec.execution.placementDefaults and the named template in spec.execution.placementTemplates.",
+      "guidance": "Read the message. For release verification failures, check the System releaseVerification pins, evidence.json, trust expiration and the selected policy image and lock digests. Check the namespace and name for a missing service account or the required digest for an image error. For a placement error, check the role in spec.execution.placementDefaults and the named template in spec.execution.placementTemplates.",
       "reason": "Blocked",
       "status": "False"
     },

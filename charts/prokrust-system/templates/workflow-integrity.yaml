@@ -153,6 +153,8 @@ webhooks:
             (has({{ $object }}.metadata.ownerReferences) && {{ $object }}.metadata.ownerReferences.exists(r,
               (r.apiVersion == 'argoproj.io/v1alpha1' && r.kind == 'Workflow') ||
               (r.apiVersion == 'batch/v1' && r.kind == 'Job'))) ||
+            (request.kind.kind == 'Pod' && has({{ $object }}.metadata.labels) &&
+              'prokrust.ai/connector-uid' in {{ $object }}.metadata.labels) ||
             (has({{ $object }}.metadata.labels) && 'prokrust.ai/component' in {{ $object }}.metadata.labels &&
               {{ $object }}.metadata.labels['prokrust.ai/component'] == 'source-inspection')))
           {{- range $kind := list "Pod" "ReplicaSet" "Job" }}

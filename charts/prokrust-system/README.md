@@ -13,6 +13,46 @@ Provide registry pull credentials, licensing Secrets, and cluster-specific
 network access through values. Controller requests and limits are configurable
 under `controllers.applicationResources` and `controllers.ballistaClusterResources`.
 
+## Release verification
+
+Use the same core version for CRDs, System and every Workspace. Before installation,
+verify the release manifest, bootstrap images and all three chart signatures in
+your deployment pipeline. Verify the trust bundle against the independently
+authenticated Prokrust distribution root. Supply the resulting
+`releaseVerification.manifestDigest`, `trustDigest` and `trustRevision` in
+System values. Both digests cover exact signed payload bytes, including the
+final newline, and use the `sha256:` prefix. Keep the revision and both hashes
+under the installation administrator’s control.
+
+Mount the verified offline signatures using a dedicated Secret in the System
+namespace. Default name is `prokrust-release-evidence`. Its `evidence.json` key
+contains the signed trust bundle, manifest, Workspace runtime lock and image
+proofs. Include proofs for the registered runtime images of each selected
+connector, including retained versions. Install this Secret before enabling
+the corresponding release. Limit write access to deployment administrators.
+
+Both controllers verify evidence locally and reload projected file changes.
+In the default `releaseVerification.mode=enforce`, missing, stale or invalid
+proof blocks new work. Existing admission and cleanup services stay available.
+For diagnosis, an installation administrator can select `audit` to log proof
+failures without preventing work. Licensing, capacity and startup checks still
+apply in both modes. Check `ProkrustPolicy/default` conditions and controller
+logs after changing pins or provider registrations. Rotate trust by supplying
+new independently verified revision and digest pins with the updated evidence.
+Use a new Secret name when moving between releases to keep the evidence and
+deployment pins together.
+
+Operator checks both the policy and the images in newly submitted Argo
+attempts, including retries reconstructed from a frozen plan. It checks
+Ballista, probe and connector runtime Pods on the managed workload admission
+route. With `workflowIntegrity.enabled=false`, preparation Pods must use the
+current signed data-job image because their frozen plan lacks anchor admission.
+Keep retained connector proofs available through finalization. The connector
+controller verifies runtime identity again before releasing a scan.
+
+The signed runtime lock covers Prokrust images. Third-party executors and
+optional profiling tools retain their installer-supplied image pins.
+
 ## Install connectors with Helm
 
 Install the matching provider CRDs with `prokrust-crds`. Enable
