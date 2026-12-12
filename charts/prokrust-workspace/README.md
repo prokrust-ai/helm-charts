@@ -1,6 +1,6 @@
 # Prokrust workspace
 
-Install once per workload namespace after installing the Prokrust CRDs, Argo Workflows and the System chart. Set `installation.namespace` to the System namespace. Enrollment needs access to Kubernetes through `global.networkPolicy.apiServerEndpoints`. The published chart records its verified System release in `supportedSystemVersion`.
+Install once per workload namespace after installing the Prokrust CRDs, Argo Workflows and the System chart. Set `installation.namespace` to the System namespace. Enrollment needs access to Kubernetes through `global.networkPolicy.apiServerEndpoints`. Use the same chart version for CRDs, System and Workspace. Install them in that order. Enrollment checks the installed System version before labeling the namespace, including on upgrades. Do not override `supportedSystemVersion`.
 
 ## Configure artifact storage
 

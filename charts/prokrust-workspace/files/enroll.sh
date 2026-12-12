@@ -40,6 +40,11 @@ if [ -z "$installed" ]; then
   exit 1
 fi
 
+if [ "$installed" != "$SUPPORTED_SYSTEM_VERSION" ]; then
+  echo "Workspace requires System $SUPPORTED_SYSTEM_VERSION in $INSTALLATION. Found $installed. Upgrade System first." >&2
+  exit 1
+fi
+
 # Argo applies opt-in default resources after this Sync hook. Helm also checks
 # existing ownership during server-side rendering and its own install checks.
 if [ "$CHECK_DEFAULTS" = true ]; then

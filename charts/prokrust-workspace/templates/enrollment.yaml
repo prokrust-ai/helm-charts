@@ -1,3 +1,6 @@
+{{- if ne .Values.supportedSystemVersion .Chart.Version -}}
+{{- fail "supportedSystemVersion must match the Workspace chart version" -}}
+{{- end -}}
 {{- $system := include "operator.installation" . -}}
 {{- $workspace := .Release.Namespace -}}
 {{- $name := printf "prokrust-enroll-%s" (sha256sum $workspace | trunc 16) -}}
