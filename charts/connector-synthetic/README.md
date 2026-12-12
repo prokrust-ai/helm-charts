@@ -39,9 +39,6 @@ permit node changes to service accounts, Pods, Secrets or other runtime roots.
 Cluster authentication and node TokenRequest authorization remain the trust
 boundary; a compromised node remains a trusted node for this narrow request.
 
-On GKE Standard with Calico, the observed metadata-server Pods mount kubelet
-credentials, and the installed `gke-metadata-server-token-requester` role binds
-`system:nodes` to `request-serviceaccounts-token-audience` for the workload pool.
-This supports configuring that exact pool audience. These are configuration and
-RBAC observations, not a capture of the TokenRequest body or authenticated caller.
-Do not add the metadata service to `additionalTrustedUsers` to enable this path.
+For clusters using a workload identity pool, check the exact token audience
+and node permissions before enabling this exception. Keep the metadata service
+out of `additionalTrustedUsers`.
