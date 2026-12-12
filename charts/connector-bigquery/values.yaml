@@ -1,6 +1,6 @@
-controllerImage: ar.prokrust.io/prokrust/connector-bigquery@sha256:e87685ccd26ce23c948c8bbf7f3ff5ea2ee1446953f7571a2161539ff4e35f9b
-runtimeImage: ar.prokrust.io/prokrust/connector-bigquery@sha256:e87685ccd26ce23c948c8bbf7f3ff5ea2ee1446953f7571a2161539ff4e35f9b
-descriptorDigest: sha256:c671ade098f310854139df4d259d32353a41558652004e2c5d2470c107c0ca61
+controllerImage: ar.prokrust.io/prokrust/connector-bigquery@sha256:2b9bd5d078ea93fcd3426c6a3effc3486c04031b814e614dfb640094109c4c49
+runtimeImage: ar.prokrust.io/prokrust/connector-bigquery@sha256:2b9bd5d078ea93fcd3426c6a3effc3486c04031b814e614dfb640094109c4c49
+descriptorDigest: sha256:a21d5a98ec58f5876149b0bd938f80d3206cedf61ce632f08e46e50b83ca550d
 imagePullSecrets: []
 nodeSelector: {}
 tolerations: []
