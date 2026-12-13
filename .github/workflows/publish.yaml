@@ -29,8 +29,6 @@ jobs:
               - 'charts/prokrust-system/**'
             prokrust-workspace:
               - 'charts/prokrust-workspace/**'
-            web-api:
-              - 'charts/web-api/**'
             data-job:
               - 'charts/data-job/**'
             trainer:
@@ -41,18 +39,6 @@ jobs:
               - 'charts/serving/**'
             ballista:
               - 'charts/ballista/**'
-            connector-synthetic:
-              - 'charts/connector-synthetic/**'
-            connector-s3:
-              - 'charts/connector-s3/**'
-            connector-gcs:
-              - 'charts/connector-gcs/**'
-            connector-bigquery:
-              - 'charts/connector-bigquery/**'
-            connector-iceberg:
-              - 'charts/connector-iceberg/**'
-            connector-paimon:
-              - 'charts/connector-paimon/**'
 
   publish:
     needs: changes
