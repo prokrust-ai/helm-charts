@@ -1,14 +1,19 @@
-controllerImage: ar.prokrust.io/prokrust/connector-paimon@sha256:2e6fddef27e2522cfc0e0f818c5b46b9eb47fe343def4556483b66e2faf5becf
-runtimeImage: ar.prokrust.io/prokrust/connector-paimon@sha256:2e6fddef27e2522cfc0e0f818c5b46b9eb47fe343def4556483b66e2faf5becf
-descriptorDigest: sha256:c949b9aeb297c7cde9801d61878b306806cc8477ce52b62728779cc68d5ec6a3
+controllerImage: ar.prokrust.io/prokrust/connector-paimon@sha256:950dabff0d6b5ed0651f448b173a996cea7a78abd3e40e42754abf14d34edf13
+runtimeImage: ar.prokrust.io/prokrust/connector-paimon@sha256:950dabff0d6b5ed0651f448b173a996cea7a78abd3e40e42754abf14d34edf13
+descriptorDigest: sha256:9e6698f2da344e71c2e9ad04366b57d7f61f20f87a98bca871efbc147b66d13a
+# Controller Pod settings. Runtime placement uses runtimeNodeSelector and runtimeTolerations.
 imagePullSecrets: []
 nodeSelector: {}
 tolerations: []
 runtimeServiceAccountName: prokrust-connector-runtime
+# Workspace namespace to exact Kubernetes usernames managing this ServiceAccount.
 runtimeServiceAccountManagers: {}
+# Explicit workload-identity token audiences; empty denies node token minting.
+# Node callers remain subject to cluster TokenRequest authorization.
 runtimeTokenAudiences: []
-runtimeArtifactCredentialsSecretName: ''
-runtimeArtifactCredentialsProjectionUsername: ''
+# Namespace-local artifact access, separate from any provider source credentials.
+runtimeArtifactCredentialsSecretName: ""
+runtimeArtifactCredentialsProjectionUsername: ""
 runtimeNodeSelector: {}
 runtimeTolerations: []
 workspaceRbacBindings: []
@@ -19,30 +24,20 @@ maxAttemptSeconds: 900
 cleanupGraceSeconds: 30
 protectRuntimeRoots: true
 additionalTrustedUsers:
-- system:serviceaccount:cert-manager:cert-manager
+  - system:serviceaccount:cert-manager:cert-manager
 egress:
-- to:
-  - namespaceSelector:
-      matchLabels:
-        kubernetes.io/metadata.name: kube-system
-  ports:
-  - port: 53
-    protocol: UDP
-  - port: 53
-    protocol: TCP
+  - to:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: kube-system
+    ports:
+      - {port: 53, protocol: UDP}
+      - {port: 53, protocol: TCP}
 controllerApiServerEndpoints: []
 catalogEndpointPolicies: {}
 controllerResources:
-  requests:
-    cpu: 50m
-    memory: 64Mi
-  limits:
-    cpu: 500m
-    memory: 256Mi
+  requests: {cpu: 50m, memory: 64Mi}
+  limits: {cpu: 500m, memory: 256Mi}
 runtimeResources:
-  requests:
-    cpu: 100m
-    memory: 128Mi
-  limits:
-    cpu: '2'
-    memory: 512Mi
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {cpu: "2", memory: 512Mi}
