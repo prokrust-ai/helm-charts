@@ -1,10 +1,12 @@
 # prokrust-system
 
-Install into a dedicated system namespace; this chart uses fixed resource names and a default-deny network policy.
+Install into a dedicated system namespace. This chart uses fixed resource names and a default-deny network policy.
 
-Installation controllers and Web API for Prokrust. Install the matching
-`prokrust-crds` release first; create workspaces with `prokrust-workspace`.
-Web API is included in this chart; no separate Web API chart installation is required.
+Install the matching `prokrust-crds` release first. System includes the
+installation controllers, Web API and six optional connector controllers.
+Create workspaces with `prokrust-workspace`. The published chart bundles the
+dependencies from `Chart.lock`. To render a source checkout, run
+`helm dependency build --skip-refresh charts/prokrust-system` first.
 
 Requires Kubernetes 1.35–1.37, ARM64 nodes, cert-manager, and Argo Workflows.
 The Kubernetes range follows the bundled kubectl 1.36 client's
@@ -55,32 +57,51 @@ optional profiling tools retain their installer-supplied image pins.
 
 ## Install connectors with Helm
 
-Install the matching provider CRDs with `prokrust-crds`. Enable
-`connectors.discovery.enabled` in the System release. Each entry of
-`connectors.discovery.providers` names a trusted provider that System can
-load. The default list contains `bigquery`, `gcs`, `iceberg`, `paimon`, `s3`,
-and `synthetic`. An empty installation works with discovery enabled.
+Choose one owner per provider in the installation namespace. System can
+install the bundled controller or discover a separate Helm release. Installing
+the same provider twice would create conflicting controllers and registry
+ConfigMaps. Keep bundled controllers disabled for existing standalone releases.
 
-Install one provider release per provider in the System namespace. Pin the
-chart version on that release. For example, with installation-specific values
-in `bigquery-values.yaml`:
+### Bundled controllers
+
+All six providers default to off. Enable each provider in the cluster's
+`prokrust-crds` release first, then use the same `features.connectors` flags
+in System. Configure the controller under its provider name. For example,
+these System values enable S3 and grant its controller access to one workspace.
+
+```yaml
+features:
+  connectors:
+    s3: true
+s3:
+  workspaceRbacBindings: [analytics]
+  imagePullSecrets:
+    - name: harbor-reader
+```
+
+The available names are `synthetic`, `s3`, `gcs`, `bigquery`, `iceberg` and
+`paimon`. Set each controller's API server endpoints, runtime identity and
+network access for your cluster. System assigns distinct runtime ServiceAccount
+names by default. Enroll workspaces and enable connector access in the
+Workspace chart. System discovers enabled controllers automatically.
+Disabling a flag removes its controller on upgrade. Drain accepted work first.
+
+### Standalone controllers
+
+For independent upgrades, set `connectors.discovery.enabled=true` and install
+the selected provider charts in the System namespace. Set
+`connectors.discovery.providers` to the trusted provider names, including any
+bundled providers. The default list contains all six. For example, install
+BigQuery with an installation-specific values file.
 
 ```sh
 helm upgrade --install connector-bigquery oci://ar.prokrust.io/charts/connector-bigquery \
-  --namespace prokrust-system --version 1.5.0-rc.2 --values bigquery-values.yaml
+  --namespace prokrust-system --version 1.8.0 --values bigquery-values.yaml
 ```
 
-Configure controller pull credentials, API server endpoints, workspace RBAC,
-runtime identity and network access on the provider release. Enroll workspaces
-and enable their connector access in the Workspace chart. Each provider chart
-installs its controller and the descriptor, digest and schemas in its
-`prokrust-connector-<provider>-registry` ConfigMap. Operator and Web API read
-updates when Kubernetes refreshes their mounted volumes. To upgrade, repeat
-the provider command with a compatible new chart version. Drain accepted work
-before removing a provider release.
-
-With Kustomize, pin each provider’s chart version and values in its own
-`helmCharts` entry.
+With Kustomize, keep each standalone provider's version and values in its
+own `helmCharts` entry. Operator and Web API read each provider's descriptor
+and schemas from its `prokrust-connector-<provider>-registry` ConfigMap.
 
 Restrict write access to the installation namespace. Discovery adds an
 admission check for creates, updates and deletes of trusted registry ConfigMaps.
@@ -93,7 +114,7 @@ Verify any pre-existing trusted ConfigMaps before enabling discovery.
 
 For an existing aggregate registry, keep `connectors.enabled`,
 `connectors.registryConfigMap`, `connectors.registryItems` and the corresponding
-Web API values. To switch to discovery, remove those aggregate registry settings.
+Web API values. Remove aggregate registry settings before enabling discovery or bundled controllers.
 
 ## License activation during uninstall
 

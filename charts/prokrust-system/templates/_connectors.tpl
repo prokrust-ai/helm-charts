@@ -1,12 +1,25 @@
 {{- define "operator.connectorRegistry" -}}
 {{- $settings := .Values.connectors | default dict -}}
 {{- $discovery := $settings.discovery | default dict -}}
-{{- range $slug := list "bigquery" "gcs" "iceberg" "paimon" "s3" "synthetic" -}}
+{{- $providers := list -}}
+{{- if $discovery.enabled -}}
+  {{- $providers = $discovery.providers -}}
+{{- end -}}
+{{- range $slug, $enabled := .Values.features.connectors -}}
   {{- if hasKey $settings $slug -}}
-    {{- fail (printf "connectors.%s is no longer an install option: enable connectors.discovery.enabled and install connector-%s as a separate Helm release" $slug $slug) -}}
+    {{- fail (printf "Use features.connectors.%s or install connector-%s as a separate Helm release" $slug $slug) -}}
+  {{- end -}}
+  {{- if $enabled -}}
+    {{- if $discovery.enabled -}}
+      {{- if not (has $slug $providers) -}}
+        {{- fail (printf "connectors.discovery.providers must include bundled provider %s" $slug) -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $providers = append $providers $slug -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- if $discovery.enabled -}}
+{{- if $providers -}}
   {{- if or $settings.enabled $settings.registryConfigMap $settings.registryItems -}}
     {{- fail "Connector discovery cannot be combined with external aggregate registry settings" -}}
   {{- end -}}
@@ -17,7 +30,7 @@
   {{- if or $web.connectorRegistryConfigMap $web.connectorRegistryItems -}}
     {{- fail "Connector discovery cannot be combined with external Web API registry settings" -}}
   {{- end -}}
-  {{- dict "enabled" true "providers" (sortAlpha $discovery.providers) | toJson -}}
+  {{- dict "enabled" true "providers" (sortAlpha $providers) | toJson -}}
 {{- else -}}
   {{- dict "enabled" ($settings.enabled | default false) | toJson -}}
 {{- end -}}

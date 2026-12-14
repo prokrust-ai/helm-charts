@@ -7,7 +7,8 @@
     "controllers",
     "artifactCredentials",
     "producerProvenance",
-    "releaseVerification"
+    "releaseVerification",
+    "features"
   ],
   "properties": {
     "releaseVerification": {
@@ -1012,6 +1013,32 @@
         }
       }
     },
+    "features": {
+      "type": "object",
+      "required": ["connectors"],
+      "additionalProperties": false,
+      "properties": {
+        "connectors": {
+          "type": "object",
+          "required": ["synthetic", "s3", "gcs", "bigquery", "iceberg", "paimon"],
+          "additionalProperties": false,
+          "properties": {
+            "synthetic": {"type": "boolean"},
+            "s3": {"type": "boolean"},
+            "gcs": {"type": "boolean"},
+            "bigquery": {"type": "boolean"},
+            "iceberg": {"type": "boolean"},
+            "paimon": {"type": "boolean"}
+          }
+        }
+      }
+    },
+    "synthetic": {"type": "object"},
+    "s3": {"type": "object"},
+    "gcs": {"type": "object"},
+    "bigquery": {"type": "object"},
+    "iceberg": {"type": "object"},
+    "paimon": {"type": "object"},
     "web-api": {
       "type": "object"
     },

@@ -4,6 +4,26 @@ releaseVerification:
   trustRevision: 1
   trustDigest: ''
   manifestDigest: ''
+features:
+  connectors:
+    synthetic: false
+    s3: false
+    gcs: false
+    bigquery: false
+    iceberg: false
+    paimon: false
+synthetic:
+  runtimeServiceAccountName: prokrust-connector-runtime-synthetic
+s3:
+  runtimeServiceAccountName: prokrust-connector-runtime-s3
+gcs:
+  runtimeServiceAccountName: prokrust-connector-runtime-gcs
+bigquery:
+  runtimeServiceAccountName: prokrust-connector-runtime-bigquery
+iceberg:
+  runtimeServiceAccountName: prokrust-connector-runtime-iceberg
+paimon:
+  runtimeServiceAccountName: prokrust-connector-runtime-paimon
 connectors:
   discovery:
     enabled: false
@@ -68,7 +88,7 @@ global:
 images:
   operator:
     repository: ar.prokrust.io/prokrust/operator
-    digest: sha256:4b7e5de419f9704188014af3266653fe2bb7f5317681006cc89c85522d6411a0
+    digest: sha256:af5bacd0f9aa61e50134417813cad346075f0ac0154a0a8d2615c41b49ce7df2
     pullPolicy: IfNotPresent
 controllers:
   applicationReplicas: 1
@@ -123,7 +143,8 @@ components:
   serving:
     version: 0.14.0-rc.2
   web-api:
-    version: 0.37.0-rc.2
+    version: 0.37.0-rc.3
+    chartVersion: 0.37.0-rc.3
   ballista:
     version: 0.4.1-rc.2
     chartVersion: 0.4.1-rc.2
@@ -173,7 +194,7 @@ web-api:
   images:
     webApi:
       repository: ar.prokrust.io/prokrust/web-api
-      digest: sha256:0cfefbd74c45ff293d535ed128e80aacb453a581cda49bfff9999bc55cf5d272
+      digest: sha256:d812e52c6bd4478ad9fce32596734adb052f9d10f3fe83221fec1caad683c02d
       pullPolicy: IfNotPresent
 awsAuth:
   stsNetworkCIDRs: []
