@@ -143,8 +143,8 @@ components:
   serving:
     version: 0.14.0-rc.2
   web-api:
-    version: 0.37.0-rc.3
-    chartVersion: 0.37.0-rc.3
+    version: 0.38.0-rc.1
+    chartVersion: 0.38.0-rc.1
   ballista:
     version: 0.4.1-rc.2
     chartVersion: 0.4.1-rc.2
@@ -194,7 +194,7 @@ web-api:
   images:
     webApi:
       repository: ar.prokrust.io/prokrust/web-api
-      digest: sha256:d812e52c6bd4478ad9fce32596734adb052f9d10f3fe83221fec1caad683c02d
+      digest: sha256:fd9ea08af5c1afd4f9261a0d950f135f37e4e68fdc5401bd762a86753b3f266e
       pullPolicy: IfNotPresent
 awsAuth:
   stsNetworkCIDRs: []
