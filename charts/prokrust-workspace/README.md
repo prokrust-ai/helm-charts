@@ -2,6 +2,17 @@
 
 Install once per workload namespace after installing the Prokrust CRDs, Argo Workflows and the System chart. Set `installation.namespace` to the System namespace. Enrollment needs access to Kubernetes through `global.networkPolicy.apiServerEndpoints`. Use the same chart version for CRDs, System and Workspace. Install them in that order. Enrollment checks the installed System version before labeling the namespace, including on upgrades. Do not override `supportedSystemVersion`.
 
+## Query deletion permissions
+
+The workspace chart grants the application controller permission to record query
+lineage and clean up reviewed studies, runs and models in this namespace. It
+cannot delete a PredictionQuery. A user requesting a cascade needs permission
+to patch and delete the query and delete each reviewed resource. The Web API
+also needs the user's permission to get the query and list training runs,
+studies, models, prediction runs and inference endpoints for the review. Grant
+these permissions through the workspace user's own Role. The Web API broker
+uses the selected identity and receives no workload deletion rights.
+
 ## Configure artifact storage
 
 A managed workspace creates `ProkrustPolicy/default`, `ArtifactStore/default` and `BallistaCluster/default`. For an existing S3 bucket, supply the writer and Ballista credentials separately. For example:
