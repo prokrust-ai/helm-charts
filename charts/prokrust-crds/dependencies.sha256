@@ -1,0 +1,6 @@
+45e9ebe1067981f16ef006858bd5c1e4ec279ca437e2aed6686e84fbad95b300  charts/prokrust-bigquery-crds-1.8.0.tgz
+de8a307111854ac2383e61cd4f5662af80a7dfdf459f71ada607d722a2c60629  charts/prokrust-gcs-crds-1.7.0.tgz
+b4eeabeab1529ba943686792eeb08ae6134a7f6111ea99064ff06ba5c670d3ea  charts/prokrust-iceberg-crds-1.7.0.tgz
+b212371b170ef521e2af021cd8ebd922d45122b2a44eec279d813082721bc0bd  charts/prokrust-paimon-crds-1.7.0.tgz
+02980d07b87fc3b7df0589a7088239dec57c2ef5136401336dd62fa3dcf72454  charts/prokrust-s3-crds-1.7.0.tgz
+d270bb46b9b97f0408ae620d5c023c4aa25dedc6560725dbd588fad5c19bbc86  charts/prokrust-synthetic-crds-1.7.0.tgz

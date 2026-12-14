@@ -1,0 +1,7 @@
+9e0417f3a4f2a56f03de995027350864cb4a3d75bbba9f122c4d11794804187b  charts/connector-bigquery-1.8.0.tgz
+fad3465f8476706cf8a300b41ceab10bceb45e07ee6b1b1f07d5cd2c54f505d2  charts/connector-gcs-1.7.0.tgz
+a3830e95b01d0aed24881af96c4fe8232f481a83d6596684e3ed47ba655b7f3f  charts/connector-iceberg-1.7.0.tgz
+b0e756541b019ebeae90a9d6216878fb1c653c84097a4053aec649090f724eb4  charts/connector-paimon-1.7.0.tgz
+f893e20336f054dd5d4e7c869671dcf3159dc4574223c7b6d3e0c105ed799630  charts/connector-s3-1.7.0.tgz
+37daf17e5bbc449ab1073712f54bde8bef0c802f7da9d2e12be75085f212fc0f  charts/connector-synthetic-1.7.0.tgz
+11e6818e53cdf802287f5963bbc4c83bb1e4082b53f3dd1790ce0f27da6dbe96  charts/web-api-0.37.0-rc.3.tgz
