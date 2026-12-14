@@ -151,16 +151,6 @@ rules:
   - list
   - patch
   - watch
-{{- if .Values.legacyWorkflowTemplates.enabled }}
-- apiGroups:
-  - argoproj.io
-  resources:
-  - workflowtemplates
-  resourceNames:
-{{ include "operator.workflowNames" (merge (dict "StartupSystemNamespace" $systemNamespace) .) | indent 2 }}
-  verbs:
-  - get
-{{- end }}
 - apiGroups: ["apps"]
   resources: ["deployments", "replicasets"]
   verbs: ["get"]

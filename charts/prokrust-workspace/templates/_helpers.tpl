@@ -8,17 +8,6 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
 {{- printf "%s@%s" .repository .digest -}}
 {{- end -}}
 
-{{- define "operator.workflowNames" -}}
-{{- range $path, $_ := .Files.Glob "files/resources/workflows/*.yaml" }}
-{{- $object := $.Files.Get $path | fromYaml }}
-{{- include "operator.startupWorkflow" (dict "object" $object "systemNamespace" (default $.Release.Namespace $.StartupSystemNamespace)) -}}
-{{- $projection := dict "apiVersion" $object.apiVersion "kind" $object.kind "namespace" $.Release.Namespace "spec" $object.spec }}
-{{- $digest := sha256sum (toJson $projection) }}
-{{- $base := regexReplaceAll "-[0-9a-f]{12}$" $object.metadata.name "" }}
-- {{ printf "%s-%s" $base (trunc 12 $digest) }}
-{{- end }}
-{{- end -}}
-
 {{- define "operator.placementProfile" -}}
 {{- $profile := "standard" -}}
 {{- if hasKey .Values.global "workloadPlacementProfile" -}}
@@ -68,18 +57,6 @@ tolerations:
 {{- $_ := set $seen $cidr true -}}
 {{- end -}}
 {{- toJson $cidrs -}}
-{{- end -}}
-
-{{- define "operator.startupWorkflow" -}}
-{{- range $template := .object.spec.templates }}
-{{- if and $template.container (has $template.serviceAccountName (list "prokrust-trainer" "prokrust-batch-predictor")) }}
-{{- $startupEnv := list (dict "name" "PROKRUST_STARTUP_URL" "value" (printf "https://prokrust-runtime-startup.%s.svc/startup/v1/authorize" $.systemNamespace)) (dict "name" "PROKRUST_POD_NAME" "valueFrom" (dict "fieldRef" (dict "fieldPath" "metadata.name"))) (dict "name" "PROKRUST_POD_UID" "valueFrom" (dict "fieldRef" (dict "fieldPath" "metadata.uid"))) (dict "name" "PROKRUST_STARTUP_CONTAINER" "value" "main") }}
-{{- $_ := set $template.container "env" (concat $template.container.env $startupEnv) }}
-{{- $_ := set $template.container "volumeMounts" (append $template.container.volumeMounts (dict "name" "prokrust-startup" "mountPath" "/var/run/prokrust-startup" "readOnly" true)) }}
-{{- $sources := list (dict "serviceAccountToken" (dict "audience" "prokrust-runtime-startup" "expirationSeconds" 600 "path" "token")) (dict "configMap" (dict "name" "prokrust-runtime-startup-ca" "items" (list (dict "key" "ca.crt" "path" "ca.crt")))) }}
-{{- $_ := set $template "volumes" (append $template.volumes (dict "name" "prokrust-startup" "projected" (dict "defaultMode" 288 "sources" $sources))) }}
-{{- end }}
-{{- end }}
 {{- end -}}
 
 {{- define "operator.networkFamily" -}}

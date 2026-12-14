@@ -1,4 +1,4 @@
-supportedSystemVersion: 0.40.0-rc.1
+supportedSystemVersion: 0.41.0-rc.1
 connectors:
   enabled: false
   connectionResources: []
@@ -63,8 +63,6 @@ catalogNetworkPolicy:
   port: 443
 awsAuth:
   stsNetworkCIDRs: []
-legacyWorkflowTemplates:
-  enabled: false
 serving:
   enabled: false
   componentVersion: 0.14.0-rc.2

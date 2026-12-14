@@ -3041,9 +3041,6 @@
     "namespaceResources": {
       "type": "object"
     },
-    "legacyWorkflowTemplates": {
-      "type": "object"
-    },
     "conversionSemaphore": {
       "type": "object"
     },
