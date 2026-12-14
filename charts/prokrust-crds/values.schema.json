@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "features"
+  ],
+  "properties": {
+    "features": {
+      "type": "object",
+      "required": [
+        "connectors"
+      ],
+      "properties": {
+        "connectors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "synthetic",
+            "s3",
+            "gcs",
+            "bigquery",
+            "iceberg",
+            "paimon"
+          ],
+          "properties": {
+            "synthetic": {
+              "type": "boolean"
+            },
+            "s3": {
+              "type": "boolean"
+            },
+            "gcs": {
+              "type": "boolean"
+            },
+            "bigquery": {
+              "type": "boolean"
+            },
+            "iceberg": {
+              "type": "boolean"
+            },
+            "paimon": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

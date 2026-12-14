@@ -2,9 +2,34 @@ apiVersion: v2
 name: prokrust-crds
 description: Shared Prokrust Kubernetes API definitions
 type: application
-version: 0.39.0-rc.1
-appVersion: 0.39.0-rc.1
+version: 0.40.0-rc.1
+appVersion: 0.40.0-rc.1
 kubeVersion: '>=1.30.0-0'
 home: https://github.com/prokrust-ai/helm-charts/tree/main/charts/prokrust-crds
 sources:
 - https://github.com/prokrust-ai/helm-charts/tree/main/charts/prokrust-crds
+dependencies:
+- name: prokrust-synthetic-crds
+  version: 1.7.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.synthetic
+- name: prokrust-s3-crds
+  version: 1.7.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.s3
+- name: prokrust-gcs-crds
+  version: 1.7.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.gcs
+- name: prokrust-bigquery-crds
+  version: 1.8.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.bigquery
+- name: prokrust-iceberg-crds
+  version: 1.7.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.iceberg
+- name: prokrust-paimon-crds
+  version: 1.7.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.paimon

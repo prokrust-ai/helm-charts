@@ -1,0 +1,21 @@
+dependencies:
+- name: prokrust-synthetic-crds
+  repository: oci://ar.prokrust.io/charts
+  version: 1.7.0
+- name: prokrust-s3-crds
+  repository: oci://ar.prokrust.io/charts
+  version: 1.7.0
+- name: prokrust-gcs-crds
+  repository: oci://ar.prokrust.io/charts
+  version: 1.7.0
+- name: prokrust-bigquery-crds
+  repository: oci://ar.prokrust.io/charts
+  version: 1.8.0
+- name: prokrust-iceberg-crds
+  repository: oci://ar.prokrust.io/charts
+  version: 1.7.0
+- name: prokrust-paimon-crds
+  repository: oci://ar.prokrust.io/charts
+  version: 1.7.0
+digest: sha256:0676aa507cdd05c3757557f245b510ff419e608d1b801cef9291c050900764de
+generated: "2026-12-13T13:07:37.265123-08:00"
