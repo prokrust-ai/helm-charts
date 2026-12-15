@@ -269,9 +269,12 @@ spec:
                     default: HeteroCountTimeV2
                     description: |-
                       Omit to use HeteroCountTimeV2 on CPU or CUDA. Choose IndependentTemporalV1
-                      to fit separate experts on CPU for temporal links. Set HistoricalOnly, at
-                      least one expert strength, and NdcgAtK. Omit validationIntervalSteps,
-                      pairwise loss and hard-negative mining. Validation runs after the full fit.
+                      to fit separate experts for temporal links. Set HistoricalOnly, at least
+                      one expert strength, and NdcgAtK. Omit validationIntervalSteps, pairwise
+                      loss and hard-negative mining. Validation runs after the full fit. To
+                      accelerate discovery with CUDA, set nvidia.com/gpu to "1" in both requests
+                      and limits. Keep discovery positive or omit it to use its default of one.
+                      Use CPU training when discovery is disabled.
                     enum:
                     - HeteroCountTimeV2
                     - IndependentTemporalV1
@@ -676,7 +679,7 @@ spec:
             - rule: '!has(self.model.relationVisibility) || self.model.relationVisibility.targetRelation == ''Masked'' || has(self.anchors)'
             - rule: '!has(self.model.linkTraining) || has(self.anchors)'
             - rule: '!has(self.model.linkTraining) || !has(self.model.linkTraining.loss) || self.model.linkTraining.loss != ''BprWithBce'' || (has(self.model.validationMetric) && self.model.validationMetric in [''NdcgAtK'', ''RecallAtK''])'
-            - rule: '!has(self.model.family) || self.model.family != ''IndependentTemporalV1'' || (!(''nvidia.com/gpu'' in self.resources.requests) && (!has(self.resources.limits) || !(''nvidia.com/gpu'' in self.resources.limits)))'
+            - rule: '!has(self.model.family) || self.model.family != ''IndependentTemporalV1'' || (!(''nvidia.com/gpu'' in self.resources.requests) ? (!has(self.resources.limits) || !(''nvidia.com/gpu'' in self.resources.limits)) : (self.resources.requests[''nvidia.com/gpu''] == ''1'' && has(self.resources.limits) && ''nvidia.com/gpu'' in self.resources.limits && self.resources.limits[''nvidia.com/gpu''] == ''1'' && (!has(self.cpuWorkers) || self.cpuWorkers == 1) && has(self.model.linkTraining) && has(self.model.linkTraining.experts) && (!has(self.model.linkTraining.experts.discovery) || self.model.linkTraining.experts.discovery > 0.0)))'
           status:
             maxProperties: 1024
             nullable: true

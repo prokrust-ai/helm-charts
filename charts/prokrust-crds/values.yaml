@@ -6,4 +6,4 @@ features:
     bigquery: false
     iceberg: false
     paimon: false
-crdBundleSha256: 29e7449e45fb010b42c82f7214385c44cfea3dcdec1a0ed97d92fa489523bfad
+crdBundleSha256: 26bb51aadfe56c5418dac5786c1dddcdaf28f0cf92b33db76981bb3bc600a7d8
