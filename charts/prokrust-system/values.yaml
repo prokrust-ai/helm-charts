@@ -88,7 +88,7 @@ global:
 images:
   operator:
     repository: ar.prokrust.io/prokrust/operator
-    digest: sha256:af5bacd0f9aa61e50134417813cad346075f0ac0154a0a8d2615c41b49ce7df2
+    digest: sha256:a378c9aea5ababe82790789d1893ff18c41bb2e1aaf63045d339a94b36b6e53e
     pullPolicy: IfNotPresent
 controllers:
   applicationReplicas: 1
@@ -120,31 +120,31 @@ artifactCredentials:
   secretAccessKeyKey: AWS_SECRET_ACCESS_KEY
 producerProvenance:
   dataJob:
-    version: 0.15.0-rc.2
+    version: 0.15.0-rc.3
     images:
-    - ar.prokrust.io/prokrust/data-job@sha256:f49ebd5a627040bc48ff24365cd04df365d42135b8fd84bb89075d731c70faf1
+    - ar.prokrust.io/prokrust/data-job@sha256:f97339142f0548d63f50cdade3bb1e17320a0713c3abd0e1b2e8e38a803c2557
   trainer:
-    version: 0.18.0-rc.3
+    version: 0.19.0-rc.1
     images:
-    - ar.prokrust.io/prokrust/trainer-cuda@sha256:17bb9d15843c7bb964621198030e111ff06bfa3cd758b51603b7cf146faed4ba
-    - ar.prokrust.io/prokrust/trainer@sha256:44291021751e5ba3c17e8645ac6777d91c6407dc485c2b2867e7284fed8ada76
+    - ar.prokrust.io/prokrust/trainer-cuda@sha256:8ab67f6e7b3f3a0abf5f8a077e3df36fd149a061a25d7b56a22f8941f575f091
+    - ar.prokrust.io/prokrust/trainer@sha256:d6c8112a27805185643ecbd7b12a44ffbc2e0385503441e32d27c92c976541a2
   batchPredictor:
-    version: 0.14.0-rc.2
+    version: 0.14.0-rc.3
     images:
-    - ar.prokrust.io/prokrust/batch-predictor-cuda@sha256:b97d9d3440bf7cae2f77170dd5ccbe81eba6bd21c5af45992ebe18a2cde771fb
-    - ar.prokrust.io/prokrust/batch-predictor@sha256:fbdd37c3cd46c9abc10d9c3c5cea9fc375bd6da0b1b37857aa8fbe35bfe758f4
+    - ar.prokrust.io/prokrust/batch-predictor-cuda@sha256:beae8e35da8801fe22e54196d02fda4b614ab0c833d87832e043ad3dec7f894b
+    - ar.prokrust.io/prokrust/batch-predictor@sha256:d20fd65cee93414b01862d160477095b90e093200a5a348a3fa66637ebdbe60d
 components:
   data-job:
-    version: 0.15.0-rc.2
+    version: 0.15.0-rc.3
   trainer:
-    version: 0.18.0-rc.3
+    version: 0.19.0-rc.1
   batch-predictor:
-    version: 0.14.0-rc.2
+    version: 0.14.0-rc.3
   serving:
-    version: 0.14.0-rc.2
+    version: 0.14.0-rc.3
   web-api:
-    version: 0.38.0-rc.1
-    chartVersion: 0.38.0-rc.1
+    version: 0.40.0-rc.2
+    chartVersion: 0.40.0-rc.2
   ballista:
     version: 0.4.1-rc.2
     chartVersion: 0.4.1-rc.2
@@ -194,7 +194,7 @@ web-api:
   images:
     webApi:
       repository: ar.prokrust.io/prokrust/web-api
-      digest: sha256:fd9ea08af5c1afd4f9261a0d950f135f37e4e68fdc5401bd762a86753b3f266e
+      digest: sha256:3666fa5c91902563d30fa1c82ac2b30699e14057b71a8224d5495789ef1ae6cd
       pullPolicy: IfNotPresent
 awsAuth:
   stsNetworkCIDRs: []
@@ -210,4 +210,4 @@ profiling:
   storageSize: 8Gi
   storageClassName: ''
   nsightToolsPVC: ''
-crdBundleSha256: 29e7449e45fb010b42c82f7214385c44cfea3dcdec1a0ed97d92fa489523bfad
+crdBundleSha256: 26bb51aadfe56c5418dac5786c1dddcdaf28f0cf92b33db76981bb3bc600a7d8

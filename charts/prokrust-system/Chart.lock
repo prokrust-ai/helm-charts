@@ -1,7 +1,7 @@
 dependencies:
 - name: web-api
   repository: oci://ar.prokrust.io/charts
-  version: 0.38.0-rc.1
+  version: 0.40.0-rc.2
 - name: connector-synthetic
   repository: oci://ar.prokrust.io/charts
   version: 1.7.0
@@ -20,5 +20,5 @@ dependencies:
 - name: connector-paimon
   repository: oci://ar.prokrust.io/charts
   version: 1.7.0
-digest: sha256:aa3c0d4241074d301b07dbe87c6b2c8eed7ff0b888537c20a64d969e400a4bef
-generated: "2026-12-13T17:29:00.103955-08:00"
+digest: sha256:02dadd9ebacf08d1c5c30e2f1d843d11e6994f2ce3acf137a30248c575acaed5
+generated: "2026-12-15T00:38:23.880919-08:00"

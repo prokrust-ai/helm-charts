@@ -16,21 +16,54 @@
   ],
   "contractVersion": 1,
   "example": {
-    "introduction": "The study is running trials for the planned candidates and seeds.",
-    "nextCheck": "Compare status.plannedTrials with status.trials. Follow each child TrainingRun to inspect its progress.",
+    "introduction": "The only candidate scored below the minimum discovery share. The study publishes no winning model.",
+    "nextCheck": "Match status.trials[].constraintScores to spec.constraints in order. Check the validation population before changing a bound.",
     "status": {
+      "candidateExclusions": [
+        {
+          "candidateIndex": 0,
+          "reasons": [
+            "Constraint 1 (ValidationDiscoveryShareAtK) mean 0.1 is below minimum 0.25."
+          ]
+        }
+      ],
       "conditions": [
         {
-          "message": "TrainingStudy trials are running.",
+          "message": "No candidate qualified for selection across all declared seeds.",
           "observedGeneration": 1,
-          "reason": "NotReady",
+          "reason": "Failed",
           "status": "False",
           "type": "Ready"
         }
       ],
-      "phase": "Running"
+      "failure": {
+        "code": "StudyNoQualifyingCandidate"
+      },
+      "phase": "Failed",
+      "trials": [
+        {
+          "candidateIndex": 0,
+          "constraintScores": [
+            {
+              "value": 0.1
+            }
+          ],
+          "modelRef": {
+            "artifactDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "model-trial-0-42",
+            "uid": "model-trial-0-42-uid"
+          },
+          "phase": "Succeeded",
+          "seed": "42",
+          "trainingRun": {
+            "name": "trial-0-42",
+            "uid": "trial-0-42-uid"
+          },
+          "validationScore": 0.5
+        }
+      ]
     },
-    "title": "Trials are running"
+    "title": "No candidate qualified"
   },
   "kind": "TrainingStudy",
   "narrative": "For a trial waiting on scheduling, follow its TrainingRun in `status.trials` and read the child’s `status.failure`. The study copies `spec.template.placementTemplateRef` and `spec.template.materializationPlacementTemplateRef` to each new trial.",
@@ -301,7 +334,7 @@
     },
     {
       "conditionType": "Ready",
-      "guidance": "Read status.failure and the child TrainingRun states. StudyNoCompleteCandidate means no candidate succeeded across every seed.",
+      "guidance": "Read status.failure and the child TrainingRun states. StudyNoCompleteCandidate means no candidate succeeded across every seed. For StudyNoQualifyingCandidate, inspect status.candidateExclusions for missing scores and unmet bounds.",
       "reason": "Failed",
       "status": "False"
     },
