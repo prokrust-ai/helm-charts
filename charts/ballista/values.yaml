@@ -32,9 +32,9 @@ global:
 images:
   ballistaScheduler:
     repository: ar.prokrust.io/prokrust/ballista-scheduler
-    digest: sha256:f73d01638bd64e12af75f1ab904b3c26f2f5a8223885472d0056c3bde33e0ca8
+    digest: sha256:a4eaa2cbec04868ce3325cd615c7ff9d6e31cc22f533f694a129d746ccfdf463
     pullPolicy: IfNotPresent
   ballistaExecutor:
     repository: ar.prokrust.io/prokrust/ballista-executor
-    digest: sha256:252877e84ef150bf091e3241058b6c1c84ff283edf09d21e718a2e6a4ee5c099
+    digest: sha256:c172dbfe895cc148bbf1e4c235353ffb92ac866202ae21c82aa9b0b846458bde
     pullPolicy: IfNotPresent
