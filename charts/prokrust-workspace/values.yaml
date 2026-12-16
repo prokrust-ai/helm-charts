@@ -1,4 +1,4 @@
-supportedSystemVersion: 0.42.0-rc.1
+supportedSystemVersion: 0.42.0
 connectors:
   enabled: false
   connectionResources: []
@@ -65,11 +65,11 @@ awsAuth:
   stsNetworkCIDRs: []
 serving:
   enabled: false
-  componentVersion: 0.14.0-rc.3
+  componentVersion: 0.14.0
   images:
     modelServer:
       repository: ar.prokrust.io/prokrust/model-server
-      digest: sha256:63664969003c0a512ba3d5c3788eeff04f4c4ec5166df2b6a0f7bc56db9da8b6
+      digest: sha256:2b9b933a718ab2649bf124efde0ed9199892286e13a3ed5166554cf7354f839d
       pullPolicy: IfNotPresent
 workspace: {}
 policy:
@@ -88,42 +88,42 @@ access:
   serviceAccounts: []
   bindings: {}
 data-job:
-  componentVersion: 0.15.0-rc.3
+  componentVersion: 0.15.0
   images:
     dataJob:
       repository: ar.prokrust.io/prokrust/data-job
-      digest: sha256:f97339142f0548d63f50cdade3bb1e17320a0713c3abd0e1b2e8e38a803c2557
+      digest: sha256:3c93903fd247531069eb9f4f252a9bfbf9442bb44aa717bda87754599a8b99ea
       pullPolicy: IfNotPresent
 trainer:
-  componentVersion: 0.19.0-rc.1
+  componentVersion: 0.19.0
   images:
     trainer:
       repository: ar.prokrust.io/prokrust/trainer
-      digest: sha256:d6c8112a27805185643ecbd7b12a44ffbc2e0385503441e32d27c92c976541a2
+      digest: sha256:702bb2e536258b623ce0a23734f3ca77860008fdea2c77fe3a9d8645c4824323
       pullPolicy: IfNotPresent
     trainerCuda:
       repository: ar.prokrust.io/prokrust/trainer-cuda
-      digest: sha256:8ab67f6e7b3f3a0abf5f8a077e3df36fd149a061a25d7b56a22f8941f575f091
+      digest: sha256:bfa89b5225ac77acc49fcbb511f90b2a1230bafa545c76a2e696a356cbaa2ba8
       pullPolicy: IfNotPresent
 batch-predictor:
-  componentVersion: 0.14.0-rc.3
+  componentVersion: 0.14.0
   images:
     batchPredictor:
       repository: ar.prokrust.io/prokrust/batch-predictor
-      digest: sha256:d20fd65cee93414b01862d160477095b90e093200a5a348a3fa66637ebdbe60d
+      digest: sha256:da0e8912e8887cb9d61fbfb4859aaa345399dc45551e187ab3294fef29d48f3e
       pullPolicy: IfNotPresent
     batchPredictorCuda:
       repository: ar.prokrust.io/prokrust/batch-predictor-cuda
-      digest: sha256:beae8e35da8801fe22e54196d02fda4b614ab0c833d87832e043ad3dec7f894b
+      digest: sha256:c49ceafc18ec27c9ce64c062e4462e4f8ed282a83677fd6291fbb0462fce1fe4
       pullPolicy: IfNotPresent
 ballista:
-  componentVersion: 0.4.1-rc.2
+  componentVersion: 0.4.1
   images:
     ballistaScheduler:
       repository: ar.prokrust.io/prokrust/ballista-scheduler
-      digest: sha256:f73d01638bd64e12af75f1ab904b3c26f2f5a8223885472d0056c3bde33e0ca8
+      digest: sha256:a4eaa2cbec04868ce3325cd615c7ff9d6e31cc22f533f694a129d746ccfdf463
       pullPolicy: IfNotPresent
     ballistaExecutor:
       repository: ar.prokrust.io/prokrust/ballista-executor
-      digest: sha256:252877e84ef150bf091e3241058b6c1c84ff283edf09d21e718a2e6a4ee5c099
+      digest: sha256:c172dbfe895cc148bbf1e4c235353ffb92ac866202ae21c82aa9b0b846458bde
       pullPolicy: IfNotPresent
