@@ -145,6 +145,9 @@ spec:
           env:
             - {name: WORKSPACE, value: {{ $workspace | quote }}}
             - {name: INSTALLATION, value: {{ $system | quote }}}
+            {{- if or .Values.tenantDefaults (include "workspace.managed" .) }}
+            - {name: ARTIFACT_IRSA_BINDING, value: {{ include "workspace.irsaBinding" . | quote }}}
+            {{- end }}
             - {name: WORKSPACE_RELEASE, value: {{ .Release.Name | quote }}}
             - {name: SUPPORTED_SYSTEM_VERSION, value: {{ required "supportedSystemVersion is required" .Values.supportedSystemVersion | quote }}}
             - {name: CHECK_DEFAULTS, value: {{ ternary "true" "false" (or (not (empty .Values.tenantDefaults)) (eq (include "workspace.managed" .) "true")) | quote }}}

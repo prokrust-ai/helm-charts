@@ -26,11 +26,37 @@ workspace:
     bucket: example-team-artifacts
     prefix: team/artifacts/
     region: us-east-1
-    auth: {secretName: team-artifact-writer}
-    ballistaAuth: {secretName: team-ballista}
+    auth: {provider: IRSA, roleArn: "arn:aws:iam::123456789012:role/team-artifacts"}
+    ballistaAuth: {provider: IRSA, roleArn: "arn:aws:iam::123456789012:role/team-compute"}
 ```
 
-Create both Secrets in the workspace namespace with keys `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. To use IAM, replace either Secret reference with `{provider: IRSA, roleArn: arn:aws:iam::123456789012:role/team-artifacts}` or `{provider: EKSPodIdentity, roleArn: ...}`. Writer and Ballista credentials must be distinct. The chart annotates its workspace ServiceAccounts for the selected identities. Configure IAM trust or Pod Identity associations and grant the required bucket permissions. Configure the installation-owned application controller and Web API ServiceAccounts for the writer identity when those components access the store.
+**System has access to all data in the workspaces it serves.** Trust the exact
+subjects of the workspace writer ServiceAccounts and the System namespace's
+`prokrust-application-controller` and `prokrust-web-api` on the writer role.
+Use the cluster's OIDC issuer and audience `sts.amazonaws.com`. Grant access
+only to this workspace's bucket and prefix. Use a separate role for
+`prokrust-ballista-scheduler` and `prokrust-ballista-executor`. Permit
+required reads and attempt writes. Reserve final publication and cleanup for
+the writer. Keep the writer trust until retained cleanup is complete.
+
+Only installation administrators should manage this release, namespace labels
+and default policy and store. Enrollment pins the approved IRSA writer and
+root to `prokrust.ai/artifact-irsa` on the Namespace. Reapply the Workspace
+release to refresh approval after a planned migration. The store spec is
+immutable. Drain work before replacement. For external ownership, the
+administrator must also grant the System Web API exact GET access to both
+Namespace objects and maintain the approval label after enrollment. Its value
+is the first 52 lowercase hex characters of SHA-256 over the exact System
+namespace, workspace namespace, role ARN, region, bucket and prefix joined
+by LF, without a trailing LF. Use a short literal ASCII prefix without IAM
+wildcards or policy variables. STS session policies for API reads and
+the four retained cleanup prefixes must fit within 2,048 bytes.
+
+For S3 keys, use separate `{secretName: ...}` entries with keys
+`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in the workspace namespace.
+For EKS Pod Identity use `{provider: EKSPodIdentity, roleArn: ...}` and
+configure associations. Select the matching explicit System mode and
+configure its installation-wide credentials.
 
 For GCS with application default credentials, use:
 

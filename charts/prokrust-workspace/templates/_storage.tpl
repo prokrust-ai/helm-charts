@@ -76,7 +76,9 @@ federation:
   {{- $origin := printf "https://s3.dualstack.%s.%s" $s.region $suffix -}}
   {{- $_ := set $common "region" $s.region -}}
   {{- $_ := set $common "tls" (dict "verify" true) -}}
-  {{- $_ := set $common "forcePathStyle" false -}}
+  {{- /* Dotted buckets cannot use the regional wildcard TLS certificate. */ -}}
+  {{- $pathStyle := and (eq $writer.provider "IRSA") (contains "." $s.bucket) -}}
+  {{- $_ := set $common "forcePathStyle" $pathStyle -}}
   {{- $bindings := list -}}{{- $secrets := list -}}
   {{- range $part := list (dict "auth" $writer "accounts" $accounts "host" true) (dict "auth" $worker "accounts" $ballistaAccounts) -}}
     {{- if $part.auth.secretName -}}
@@ -90,7 +92,7 @@ federation:
     {{- end -}}
   {{- end -}}
   {{- $endpoint := dict "origin" $origin "allowRedirects" false "allowedResolvedCidrs" .Values.global.networkPolicy.artifactStore.cidrs "denyCidrs" (list "0.0.0.0/8" "127.0.0.0/8" "169.254.0.0/16" "224.0.0.0/4" "::/128" "::1/128" "fe80::/10") -}}
-  {{- $rule := dict "connectionName" "default" "purpose" "Artifact" "endpoint" $endpoint "bucket" $s.bucket "allowedPrefixes" (list $s.prefix) "forcePathStyle" false "auth" (dict "secretRefs" $secrets "serviceAccounts" (concat $accounts $ballistaAccounts) "workloadIdentityBindings" $bindings) -}}
+  {{- $rule := dict "connectionName" "default" "purpose" "Artifact" "endpoint" $endpoint "bucket" $s.bucket "allowedPrefixes" (list $s.prefix) "forcePathStyle" $pathStyle "auth" (dict "secretRefs" $secrets "serviceAccounts" (concat $accounts $ballistaAccounts) "workloadIdentityBindings" $bindings) -}}
   {{- $_ := set $connections "rules" (list $rule) -}}
 {{- else -}}
   {{- $profile = "gcp-s3-compatible" -}}
@@ -158,4 +160,28 @@ federation:
 {{- $_ := set $cluster "schedulerImage" $images.ballistaScheduler -}}
 {{- $_ := set $cluster "executorImage" $images.ballistaExecutor -}}
 {{- dict "namespace" .Release.Namespace "artifactStore" $store "ballistaCluster" $cluster "policy" $policy | toJson -}}
+{{- end -}}
+
+{{- /* Bind the installer-approved writer and root independently of mutable workspace objects.
+       The two System clients verify this label on the live enrolled Namespace. */ -}}
+{{- define "workspace.irsaBinding" -}}
+{{- $s := dict -}}
+{{- $identity := dict -}}
+{{- if include "workspace.managed" . -}}
+  {{- $s = .Values.workspace.storage -}}
+  {{- $identity = $s.auth -}}
+{{- else if .Values.tenantDefaults -}}
+  {{- $s = (first .Values.tenantDefaults).artifactStore.storage.s3 | default dict -}}
+  {{- $identity = ($s.auth | default dict).workloadIdentity | default dict -}}
+{{- end -}}
+{{- if eq $identity.provider "IRSA" -}}
+  {{- $fields := list (include "operator.installation" .) .Release.Namespace $identity.roleArn $s.region $s.bucket $s.prefix -}}
+  {{- range $fields -}}
+    {{- if or (not (kindIs "string" .)) (contains "\n" .) (contains "\r" .) }}{{ fail "Invalid IRSA binding field" }}{{ end -}}
+  {{- end -}}
+  {{- if or (empty $s.prefix) (hasPrefix "/" $s.prefix) (contains "//" $s.prefix) (contains "${" $s.prefix) (regexMatch "(^|/)[.]{1,2}(/|$)|[^ -~]|[*%?#\\\\]" $s.prefix) -}}
+    {{- fail "IRSA requires a literal, nonempty ASCII artifact prefix without wildcards, variables or path escapes" -}}
+  {{- end -}}
+  {{- join "\n" $fields | sha256sum | trunc 52 -}}
+{{- end -}}
 {{- end -}}

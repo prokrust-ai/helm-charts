@@ -1,4 +1,4 @@
-{{- if .Values.connectors.enabled }}
+{{- if or .Values.connectors.enabled (include "workspace.irsaBinding" .) }}
 {{- $system := include "operator.installation" . }}
 {{- $namespaceReader := printf "%s-prokrust-web-ns-%s" $system (sha256sum .Release.Namespace | trunc 16) }}
 apiVersion: rbac.authorization.k8s.io/v1
@@ -6,7 +6,7 @@ kind: ClusterRole
 metadata:
   name: {{ $namespaceReader }}
 rules:
-  # Connector operations verify both admitted workspace and installation UIDs.
+  # Connector and IRSA artifact operations verify both workspace and installation UIDs.
   - apiGroups: [""]
     resources: [namespaces]
     resourceNames: {{ list .Release.Namespace $system | uniq | sortAlpha | toJson }}
@@ -19,6 +19,9 @@ metadata:
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: {{ $namespaceReader }}}
 subjects:
   - {kind: ServiceAccount, name: prokrust-web-api, namespace: {{ $system }}}
+{{- end }}
+{{- if .Values.connectors.enabled }}
+{{- $system := include "operator.installation" . }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role

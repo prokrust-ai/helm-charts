@@ -70,26 +70,37 @@ if [ "${CHECK_BALLISTA_ACCOUNTS:-false}" = true ]; then
 fi
 
 for attempt in 1 2 3 4 5; do
-  state="$(read_namespace 'jsonpath={.metadata.resourceVersion}{"|"}{.metadata.labels.prokrust\.ai/installation}{"|"}{.metadata.deletionTimestamp}')" || {
+  state="$(read_namespace 'jsonpath={.metadata.resourceVersion}{"|"}{.metadata.labels.prokrust\.ai/installation}{"|"}{.metadata.labels.prokrust\.ai/artifact-irsa}{"|"}{.metadata.deletionTimestamp}')" || {
     echo "Cannot read workspace Namespace $WORKSPACE. Provision the namespace and check enrollment RBAC and API egress." >&2
     exit 1
   }
   version="${state%%|*}"
   assignment="${state#*|}"
-  if [ -z "$version" ] || [ -n "${assignment#*|}" ]; then
+  binding="${assignment#*|}"
+  if [ -z "$version" ] || [ -n "${binding#*|}" ]; then
     echo "Workspace Namespace $WORKSPACE is terminating or has no resourceVersion." >&2
     exit 1
   fi
   assignment="${assignment%%|*}"
-  if [ "$assignment" = "$INSTALLATION" ]; then
-    exit 0
-  fi
-  if [ -n "$assignment" ]; then
+  binding="${binding%%|*}"
+  if [ -n "$assignment" ] && [ "$assignment" != "$INSTALLATION" ]; then
     echo "Workspace $WORKSPACE is assigned to $assignment. Drain and release it before installing for $INSTALLATION." >&2
     exit 1
   fi
-  if kubectl --request-timeout=10s label namespace "$WORKSPACE" \
-    "prokrust.ai/installation=$INSTALLATION" --resource-version="$version"; then
+  # External configuration owns its own binding. Clear any stale grant on new enrollment.
+  desired="${ARTIFACT_IRSA_BINDING-$binding}"
+  if [ -z "$assignment" ]; then
+    desired="${ARTIFACT_IRSA_BINDING:-}"
+  elif [ "$binding" = "$desired" ]; then
+    exit 0
+  fi
+  set -- "prokrust.ai/installation=$INSTALLATION"
+  if [ -n "$desired" ]; then
+    set -- "$@" "prokrust.ai/artifact-irsa=$desired" --overwrite
+  elif [ -n "$binding" ]; then
+    set -- "$@" "prokrust.ai/artifact-irsa-"
+  fi
+  if kubectl --request-timeout=10s label namespace "$WORKSPACE" "$@" --resource-version="$version"; then
     exit 0
   fi
   sleep "$attempt"
