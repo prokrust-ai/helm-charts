@@ -1,9 +1,55 @@
-{{- $proof := omit .Values.releaseVerification "evidenceSecret" -}}
+{{- $settings := .Values.releaseVerification -}}
+{{- $proof := omit $settings "evidenceSecret" -}}
 {{- $_ := set $proof "version" .Chart.Version -}}
 {{- $_ := set $proof "operator" (include "operator.image" .Values.images.operator) -}}
 {{- $_ := set $proof "crdBundleSha256" (.Values.crdBundleSha256 | default "") -}}
 {{- $webImages := (index .Values "web-api").images | default dict -}}
 {{- $_ := set $proof "webApi" (include "operator.image" ($webImages.webApi | default dict)) -}}
+{{- /* Keep cleanup and licensing available when the projection is missing.
+       The Operator checks the signed bytes before allowing new work. */ -}}
+{{- $projection := dict "optional" true "items" (list (dict "key" "evidence.json" "path" "evidence.json")) -}}
+{{- $volume := dict -}}
+{{- if or $settings.manifestDigest $settings.trustDigest -}}
+  {{- if not (and $settings.manifestDigest $settings.trustDigest) -}}
+    {{- fail "releaseVerification requires both manifestDigest and trustDigest for external evidence" -}}
+  {{- end -}}
+  {{- $_ := set $volume "secret" (set $projection "secretName" $settings.evidenceSecret) -}}
+{{- else -}}
+  {{- if or (ne $settings.evidenceSecret "prokrust-release-evidence") (ne (int64 $settings.trustRevision) 1) -}}
+    {{- fail "Custom releaseVerification.evidenceSecret or trustRevision requires both digest pins" -}}
+  {{- end -}}
+  {{- $raw := required "System chart is missing files/runtime-evidence.json" (.Files.Get "files/runtime-evidence.json") -}}
+  {{- $evidence := mustFromJson $raw -}}
+  {{- $trust := $evidence.trust.payload | b64dec -}}
+  {{- $manifest := $evidence.manifest.payload | b64dec -}}
+  {{- $claims := mustFromJson $manifest -}}
+  {{- if or (ne $claims.kind "SystemRuntime") (ne (int $claims.schemaVersion) 2) (ne $claims.version .Chart.Version) -}}
+    {{- fail "Packaged runtime evidence does not match this System chart" -}}
+  {{- end -}}
+  {{- $lock := $evidence.lock.payload | b64dec | mustFromJson -}}
+  {{- if or (ne $proof.operator $lock.images.operator) (ne $proof.webApi $claims.webApi) (ne $proof.crdBundleSha256 $claims.crdBundleSha256) -}}
+    {{- fail "Operator, Web API and CRD bundle must match the System release" -}}
+  {{- end -}}
+  {{- $revision := (mustFromJson $trust).revision -}}
+  {{- if lt (int64 $revision) 2 -}}
+    {{- fail "Packaged runtime evidence requires trust revision 2 or later" -}}
+  {{- end -}}
+  {{- $_ := set $proof "trustRevision" $revision -}}
+  {{- $_ := set $proof "trustDigest" (printf "sha256:%s" (sha256sum $trust)) -}}
+  {{- $_ := set $proof "manifestDigest" (printf "sha256:%s" (sha256sum $manifest)) -}}
+  {{- $connectors := dict -}}
+  {{- range $slug, $enabled := .Values.features.connectors -}}
+    {{- if $enabled -}}
+      {{- $child := index $.Values $slug -}}
+      {{- if or (not $child.runtimeImage) (ne $child.runtimeImage $child.controllerImage) (ne $child.runtimeImage (index $claims.connectors $slug)) -}}
+        {{- fail (printf "Bundled %s runtimeImage and controllerImage must match the System release" $slug) -}}
+      {{- end -}}
+      {{- $_ := set $connectors $slug $child.runtimeImage -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $_ := set $proof "bundledConnectors" $connectors -}}
+  {{- $_ := set $volume "configMap" (set $projection "name" (include "operator.releaseEvidenceName" $raw)) -}}
+{{- end -}}
 {{- $registry := include "operator.connectorRegistry" . | fromJson -}}
 {{- $awsIdentity := .Values.artifactCredentials.workloadIdentity -}}
 {{- if $awsIdentity -}}
@@ -177,13 +223,8 @@ spec:
             - {name: gcp-federation, mountPath: /var/run/prokrust/gcp, readOnly: true}
             {{- end }}
       volumes:
-        # The controllers must remain available for cleanup and licensing if
-        # evidence is missing. Enforcement denies new work in that state.
         - name: release-evidence
-          secret:
-            secretName: {{ .Values.releaseVerification.evidenceSecret | quote }}
-            optional: true
-            items: [{key: evidence.json, path: evidence.json}]
+          {{- toYaml $volume | nindent 10 }}
         {{- range $i, $slug := $registry.providers }}
         - name: connector-registry-{{ $i }}
           configMap: {name: prokrust-connector-{{ $slug }}-registry, optional: true}
@@ -324,12 +365,7 @@ spec:
             - {name: release-evidence, mountPath: /var/run/prokrust-release, readOnly: true}
             - {name: tmp, mountPath: /tmp}
       volumes:
-        # The controllers must remain available for cleanup and licensing if
-        # evidence is missing. Enforcement denies new work in that state.
         - name: release-evidence
-          secret:
-            secretName: {{ .Values.releaseVerification.evidenceSecret | quote }}
-            optional: true
-            items: [{key: evidence.json, path: evidence.json}]
+          {{- toYaml $volume | nindent 10 }}
         - name: tmp
           emptyDir: {sizeLimit: 64Mi}

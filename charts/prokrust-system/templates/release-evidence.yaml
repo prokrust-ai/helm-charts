@@ -1,0 +1,15 @@
+{{- define "operator.releaseEvidenceName" -}}
+{{- printf "prokrust-release-evidence-%s" (sha256sum . | trunc 16) -}}
+{{- end -}}
+{{- if not (or .Values.releaseVerification.manifestDigest .Values.releaseVerification.trustDigest) -}}
+{{- $raw := required "System chart is missing files/runtime-evidence.json" (.Files.Get "files/runtime-evidence.json") -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "operator.releaseEvidenceName" $raw }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "operator.labels" . | nindent 4 }}
+data:
+  evidence.json: {{ $raw | quote }}
+{{- end }}

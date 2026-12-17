@@ -5,8 +5,9 @@ Install into a dedicated system namespace. This chart uses fixed resource names 
 Install the matching `prokrust-crds` release first. System includes the
 installation controllers, Web API and six optional connector controllers.
 Create workspaces with `prokrust-workspace`. The published chart bundles the
-dependencies from `Chart.lock`. To render a source checkout, run
-`helm dependency build --skip-refresh charts/prokrust-system` first.
+dependencies from `Chart.lock`. The publisher also adds signed runtime
+evidence to the chart. A development checkout requires test fixtures or
+explicit external evidence to render.
 
 Install cert-manager and Argo Workflows. Check the Kubernetes range in
 [`Chart.yaml`](Chart.yaml). The range follows the bundled kubectl client's
@@ -29,32 +30,44 @@ the taint toleration. CUDA workloads retain their GPU placement requirements.
 
 ## Release verification
 
-Use the same core version for CRDs, System and every Workspace. Before installation,
-verify the release manifest, bootstrap images and all three chart signatures in
-your deployment pipeline. Verify the trust bundle against the independently
-authenticated Prokrust distribution root. Supply the resulting
-`releaseVerification.manifestDigest`, `trustDigest` and `trustRevision` in
-System values. Both digests cover exact signed payload bytes, including the
-final newline, and use the `sha256:` prefix. Keep the revision and both hashes
-under the installation administrator’s control.
+Install or upgrade CRDs, System and every Workspace at the same core version.
+With the published charts, keep `releaseVerification` at its defaults. System
+creates a ConfigMap containing signed runtime evidence and mounts it in both
+controllers. Helm updates the Pod templates when the evidence changes and
+removes the old ConfigMap. Verification needs no registry access from the
+controllers. Kubernetes still needs access to pull images.
 
-Mount the verified offline signatures using a dedicated Secret in the System
-namespace. Default name is `prokrust-release-evidence`. Its `evidence.json` key
-contains the signed trust bundle, manifest, Workspace runtime lock and image
-proofs. Include proofs for the registered runtime images of each selected
-connector, including retained versions. Install this Secret before enabling
-the corresponding release. Limit write access to deployment administrators.
+Each controller uses its embedded distribution root to authenticate the
+trust bundle, runtime manifest, Workspace lock and image proofs. Only
+connectors enabled under `features.connectors` are selected from the bundled
+proofs. Keep their published controller and runtime images together. Drain
+accepted work before changing or disabling a connector.
 
-Both controllers verify evidence locally and reload projected file changes.
-In the default `releaseVerification.mode=enforce`, missing, stale or invalid
-proof blocks new work. Existing admission and cleanup services stay available.
-For diagnosis, an installation administrator can select `audit` to log proof
-failures without preventing work. Licensing, capacity and startup checks still
-apply in both modes. Check `ProkrustPolicy/default` conditions and controller
-logs after changing pins or provider registrations. Rotate trust by supplying
-new independently verified revision and digest pins with the updated evidence.
-Use a new Secret name when moving between releases to keep the evidence and
-deployment pins together.
+The default `enforce` mode blocks new work if evidence is missing, invalid or
+expired. Controllers continue to serve licensing and cleanup. Check controller
+logs and the conditions on `ProkrustPolicy/default`. Upgrade to a release with
+renewed trust before the current trust bundle expires. For diagnosis,
+`releaseVerification.mode=audit` logs verification failures and permits work
+despite those failures. Licensing, capacity and startup checks still apply.
+
+### External evidence
+
+For installations managing their own offline evidence, including standalone
+providers or retained connector versions, supply both
+`releaseVerification.manifestDigest` and `releaseVerification.trustDigest`
+along with the matching `releaseVerification.trustRevision`. These digests
+are the `sha256:` hashes of the independently verified signed payloads,
+including the final newline. Set `releaseVerification.evidenceSecret` to a
+dedicated Secret in the System namespace (default `prokrust-release-evidence`).
+Include the full evidence document under `evidence.json`, with proofs for
+every active and retained connector runtime.
+
+In this mode both controllers mount the Secret instead of the bundled
+ConfigMap. Limit write access to deployment administrators. For upgrades and
+trust rotation, prepare a new Secret and update its name and the pins together.
+To return to automatic verification, remove all external evidence overrides.
+
+### Workload checks
 
 Operator checks both the policy and the images in newly submitted Argo
 attempts, including retries reconstructed from a frozen plan. It checks
@@ -100,6 +113,7 @@ Disabling a flag removes its controller on upgrade. Drain accepted work first.
 
 ### Standalone controllers
 
+Standalone controllers require external evidence for their images.
 For independent upgrades, set `connectors.discovery.enabled=true` and install
 the selected provider charts in the System namespace. Set
 `connectors.discovery.providers` to the trusted provider names, including any

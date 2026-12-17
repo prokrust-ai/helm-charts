@@ -12,6 +12,7 @@
   ],
   "properties": {
     "releaseVerification": {
+      "description": "System uses packaged signatures unless both digest pins select external evidence.",
       "type": "object",
       "additionalProperties": false,
       "required": ["mode", "evidenceSecret", "trustRevision", "trustDigest", "manifestDigest"],

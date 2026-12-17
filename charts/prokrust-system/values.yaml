@@ -88,7 +88,7 @@ global:
 images:
   operator:
     repository: ar.prokrust.io/prokrust/operator
-    digest: sha256:881f9aa683a81774626202c6edf57683c29c4f35c1d4e9ebe3229e0fb317844b
+    digest: sha256:1de15019a39e1313e3b6941baa66be8b410e2af87a68cec9ed9afa6842656fa6
     pullPolicy: IfNotPresent
 controllers:
   applicationReplicas: 1
