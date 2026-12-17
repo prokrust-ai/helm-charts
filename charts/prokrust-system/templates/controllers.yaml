@@ -51,6 +51,13 @@
   {{- $_ := set $volume "configMap" (set $projection "name" (include "operator.releaseEvidenceName" $raw)) -}}
 {{- end -}}
 {{- $registry := include "operator.connectorRegistry" . | fromJson -}}
+{{- $workspaceIRSA := eq .Values.artifactCredentials.authMode "workspace-irsa" -}}
+{{- if and $workspaceIRSA .Values.global.networkPolicy.awsAuth.enabled (not .Values.global.awsRegion) -}}
+{{- fail "workspace-irsa with AWS egress requires global.awsRegion for EKS worker admission" -}}
+{{- end -}}
+{{- if and $workspaceIRSA .Values.artifactCredentials.federation -}}
+{{- fail "workspace-irsa cannot use installation-wide federation" -}}
+{{- end -}}
 {{- $awsIdentity := .Values.artifactCredentials.workloadIdentity -}}
 {{- if $awsIdentity -}}
 {{- if not (has $awsIdentity.provider (list "IRSA" "EKSPodIdentity")) -}}{{ fail "artifactCredentials.workloadIdentity.provider must select IRSA or EKSPodIdentity" }}{{- end -}}
@@ -78,9 +85,9 @@ spec:
         app.kubernetes.io/name: prokrust-application-controller
         app.kubernetes.io/component: controller
         app.kubernetes.io/part-of: prokrust
-        {{- if $awsIdentity }}
+        {{- if or $workspaceIRSA $awsIdentity }}
         prokrust.ai/aws-auth: 'true'
-        {{- if eq $awsIdentity.provider "EKSPodIdentity" }}
+        {{- if and $awsIdentity (eq $awsIdentity.provider "EKSPodIdentity") }}
         prokrust.ai/aws-pod-identity: 'true'
         {{- end }}
         {{- end }}
@@ -108,7 +115,7 @@ spec:
             - name: PROKRUST_WORKFLOW_INTEGRITY_ENABLED
               value: {{ .Values.workflowIntegrity.enabled | quote }}
             {{- with .Values.workflowIntegrity.trainingLogArchive }}
-            {{- if not (and $awsIdentity (eq $awsIdentity.provider "IRSA")) }}
+            {{- if not (or $workspaceIRSA (and $awsIdentity (eq $awsIdentity.provider "IRSA"))) }}
             {{- fail "workflowIntegrity.trainingLogArchive requires an IRSA installation" }}
             {{- end }}
             - name: PROKRUST_TRAINING_LOG_ARCHIVE
@@ -116,6 +123,11 @@ spec:
             {{- end }}
             - name: PROKRUST_CONNECTORS_ENABLED
               value: {{ $registry.enabled | quote }}
+            {{- if $workspaceIRSA }}
+            # Qualify worker webhook injection without annotating the System accounts.
+            - name: AWS_STS_REGIONAL_ENDPOINTS
+              value: regional
+            {{- end }}
             {{- with .Values.global.awsRegion }}
             - name: AWS_REGION
               value: {{ . | quote }}
@@ -168,11 +180,16 @@ spec:
               valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
             - name: RP_POD_NAME
               valueFrom: {fieldRef: {fieldPath: metadata.name}}
-            {{- if $awsIdentity }}
+            {{- if or $workspaceIRSA $awsIdentity }}
             - name: PROKRUST_CONTROLLER_SERVICE_ACCOUNT_NAMESPACE
               valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
             - name: PROKRUST_CONTROLLER_SERVICE_ACCOUNT_NAME
               valueFrom: {fieldRef: {fieldPath: spec.serviceAccountName}}
+            {{- end }}
+            {{- if $workspaceIRSA }}
+            - name: RP_ARTIFACT_WEB_IDENTITY_TOKEN_FILE
+              value: /var/run/prokrust/aws/token
+            {{- else if $awsIdentity }}
             - name: RP_ARTIFACT_AWS_IDENTITY_PROVIDER
               value: {{ ternary "irsa" "eks-pod-identity" (eq $awsIdentity.provider "IRSA") | quote }}
             - name: RP_ARTIFACT_AWS_ROLE_ARN
@@ -206,6 +223,9 @@ spec:
             readOnlyRootFilesystem: true
             capabilities: {drop: ["ALL"]}
           volumeMounts:
+            {{- if $workspaceIRSA }}
+            - {name: workspace-irsa, mountPath: /var/run/prokrust/aws, readOnly: true}
+            {{- end }}
             - {name: release-evidence, mountPath: /var/run/prokrust-release, readOnly: true}
             {{- range $i, $slug := $registry.providers }}
             - {name: connector-registry-{{ $i }}, mountPath: /etc/prokrust/connectors/{{ $slug }}, readOnly: true}
@@ -223,6 +243,13 @@ spec:
             - {name: gcp-federation, mountPath: /var/run/prokrust/gcp, readOnly: true}
             {{- end }}
       volumes:
+        {{- if $workspaceIRSA }}
+        - name: workspace-irsa
+          projected:
+            defaultMode: 288
+            sources:
+              - serviceAccountToken: {audience: sts.amazonaws.com, expirationSeconds: 3600, path: token}
+        {{- end }}
         - name: release-evidence
           {{- toYaml $volume | nindent 10 }}
         {{- range $i, $slug := $registry.providers }}
@@ -319,6 +346,11 @@ spec:
               value: {{ $proof | toJson | quote }}
             - name: PROKRUST_CONNECTORS_ENABLED
               value: {{ $registry.enabled | quote }}
+            {{- if $workspaceIRSA }}
+            # Qualify worker webhook injection without annotating the System accounts.
+            - name: AWS_STS_REGIONAL_ENDPOINTS
+              value: regional
+            {{- end }}
             {{- with .Values.global.awsRegion }}
             - name: AWS_REGION
               value: {{ . | quote }}

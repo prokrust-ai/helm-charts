@@ -16,6 +16,32 @@ Provide registry pull credentials, licensing Secrets, and cluster-specific
 network access through values. Controller requests and limits are configurable
 under `controllers.applicationResources` and `controllers.ballistaClusterResources`.
 
+## Choose the System trust boundary
+
+**System has access to all artifact data in every enrolled workspace.** Install
+a separate System with its own namespace and cloud trust for each group that
+must be isolated from the others. Share compatible cluster CRDs. Namespaces
+do not isolate data from cluster administrators.
+
+For S3 with IRSA, leave `artifactCredentials` and
+`web-api.webApi.artifactWorkloadIdentity` unset. The default
+`artifactCredentials.authMode` is `workspace-irsa`. System projects a rotating
+`sts.amazonaws.com` token into the application controller and Web API. Each
+exchanges its own token directly for the enrolled workspace writer. The
+Web API requests a read-only session. Whoever controls System can assume
+the full writer role. Keep both System accounts free of fixed role annotations
+and Pod Identity associations. The System Ballista controller needs no
+artifact role in this mode. Allow regional STS, S3, DNS and Kubernetes API
+egress. Set `global.awsRegion` to the EKS cluster region even if you manage
+egress externally. Both controllers use it to validate regional settings injected
+into worker Pods. Each Workspace selects its own bucket region and roles.
+
+For mounted S3 keys choose `mounted-secret` and supply the controller Secret
+in System. For GCS ADC, GCS federation or a fixed AWS identity choose
+`workload-identity` and configure the corresponding provider for both clients.
+These modes retain their installation-wide credential requirements.
+
+
 ## Choose node placement
 
 The default `global.workloadPlacementProfile: standard` lets Kubernetes schedule

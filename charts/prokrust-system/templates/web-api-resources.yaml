@@ -1,7 +1,15 @@
 {{- with index .Subcharts "web-api" -}}
+  {{- if and .Values.webApi.enabled (not .Values.webApi.renderFromParent) (eq $.Values.artifactCredentials.authMode "workspace-irsa") -}}
+    {{- fail "workspace-irsa requires the integrated Web API renderer" -}}
+  {{- end -}}
   {{- if .Values.webApi.renderFromParent -}}
     {{- $registry := include "operator.connectorRegistry" $ | fromJson -}}
     {{- $context := merge (dict "ServingWorkloadPlacementProfile" $.Values.serving.workloadPlacementProfile) . -}}
+    {{- $workspaceIRSA := eq $.Values.artifactCredentials.authMode "workspace-irsa" -}}
+    {{- if and .Values.webApi.workspaceIRSA (not $workspaceIRSA) -}}
+      {{- fail "Web API workspaceIRSA requires System artifactCredentials.authMode=workspace-irsa" -}}
+    {{- end -}}
+    {{- $_ := set $context.Values.webApi "workspaceIRSA" $workspaceIRSA -}}
     {{- if $registry.providers -}}
       {{- $_ := set $context "ConnectorRegistry" (pick $registry "providers") -}}
     {{- end -}}

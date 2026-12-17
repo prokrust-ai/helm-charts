@@ -4,9 +4,9 @@
 {{- fail "global.oidc.enabled requires web-api.webApi.enabled" -}}
 {{- end -}}
 {{- $secret := required "global.oidc.sessionSecret is required" $auth.sessionSecret -}}
-{{- $image := required "global.oidc.redis.image requires a digest-pinned Redis 7+ image" $auth.redis.image -}}
-{{- if not (regexMatch "@sha256:[a-f0-9]{64}$" $image) -}}
-{{- fail "global.oidc.redis.image requires a digest-pinned Redis 7+ image" -}}
+{{- $image := $auth.redis.image -}}
+{{- if not (regexMatch "^[^@[:space:]]+(@sha256:[a-f0-9]{64})?$" $image) -}}
+{{- fail "global.oidc.redis.image must be a Redis image reference with an optional SHA-256 digest" -}}
 {{- end -}}
 {{- $revision := int64 $auth.revision -}}
 {{- if or (lt $revision 1) (gt $revision 9007199254740991) (not $auth.providers) -}}
@@ -175,6 +175,9 @@ spec:
     spec:
       {{- include "operator.podPlacement" . | nindent 6 }}
       automountServiceAccountToken: false
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets: {{ include "operator.imagePullSecrets" $ }}
+      {{- end }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532

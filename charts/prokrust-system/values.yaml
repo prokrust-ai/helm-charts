@@ -82,13 +82,13 @@ global:
     providerEgressCIDRs: []
     allowArtifactHostInspection: false
     redis:
-      image: ''
+      image: docker.io/library/redis:8
       storage: 2Gi
       storageClassName: ''
 images:
   operator:
     repository: ar.prokrust.io/prokrust/operator
-    digest: sha256:1de15019a39e1313e3b6941baa66be8b410e2af87a68cec9ed9afa6842656fa6
+    digest: sha256:b7da0a871d5688b1f914a1b558b7cf9ba5417b8b3cc3828c278055f85c0a9e2f
     pullPolicy: IfNotPresent
 controllers:
   applicationReplicas: 1
@@ -112,7 +112,7 @@ controllers:
       memory: 512Mi
       ephemeral-storage: 512Mi
 artifactCredentials:
-  authMode: mounted-secret
+  authMode: workspace-irsa
   workloadIdentity: null
   federation: null
   existingSecret: prokrust-artifact-credentials
@@ -143,8 +143,8 @@ components:
   serving:
     version: 0.14.0
   web-api:
-    version: 0.40.0
-    chartVersion: 0.40.0
+    version: 0.41.0
+    chartVersion: 0.41.0
   ballista:
     version: 0.4.1
     chartVersion: 0.4.1
@@ -194,7 +194,7 @@ web-api:
   images:
     webApi:
       repository: ar.prokrust.io/prokrust/web-api
-      digest: sha256:70e56811d8e95d401e740f6e88441a738931c035f8b40e529ec80c808601e969
+      digest: sha256:e6142c594140a310fb7532df00c8a2a0342a16b41906714ce570cff4b6ca9e04
       pullPolicy: IfNotPresent
 awsAuth:
   stsNetworkCIDRs: []
