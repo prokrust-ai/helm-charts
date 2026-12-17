@@ -17,7 +17,7 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
 {{- end -}}
 
 {{- define "operator.placementProfile" -}}
-{{- $profile := "arm64" -}}
+{{- $profile := "standard" -}}
 {{- if hasKey .Values.global "workloadPlacementProfile" -}}
 {{- $profile = .Values.global.workloadPlacementProfile -}}
 {{- end -}}

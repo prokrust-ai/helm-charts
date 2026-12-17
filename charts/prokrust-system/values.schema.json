@@ -216,7 +216,7 @@
             "standard",
             "arm64"
           ],
-          "default": "arm64"
+          "default": "standard"
         },
         "imagePullSecrets": {
           "type": "array",

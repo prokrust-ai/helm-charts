@@ -8,12 +8,24 @@ Create workspaces with `prokrust-workspace`. The published chart bundles the
 dependencies from `Chart.lock`. To render a source checkout, run
 `helm dependency build --skip-refresh charts/prokrust-system` first.
 
-Requires Kubernetes 1.35–1.37, ARM64 nodes, cert-manager, and Argo Workflows.
-The Kubernetes range follows the bundled kubectl 1.36 client's
+Install cert-manager and Argo Workflows. Check the Kubernetes range in
+[`Chart.yaml`](Chart.yaml). The range follows the bundled kubectl client's
 [supported version skew](https://kubernetes.io/releases/version-skew-policy/#kubectl).
 Provide registry pull credentials, licensing Secrets, and cluster-specific
 network access through values. Controller requests and limits are configurable
 under `controllers.applicationResources` and `controllers.ballistaClusterResources`.
+
+## Choose node placement
+
+The default `global.workloadPlacementProfile: standard` lets Kubernetes schedule
+CPU workloads on AMD64 or ARM64 nodes. Use an Argo executor image that supports
+every architecture available to workflow Pods.
+
+If your installation uses a dedicated ARM pool, set
+`global.workloadPlacementProfile: arm64` in the System and Workspace charts.
+This selects ARM64 nodes and tolerates the `kubernetes.io/arch=arm64:NoSchedule`
+taint. Keep this setting explicit when upgrading an installation that relies on
+the taint toleration. CUDA workloads retain their GPU placement requirements.
 
 ## Release verification
 

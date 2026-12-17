@@ -38,7 +38,7 @@ global:
   awsRegion: ''
   networkFamily: IPv4
   placementTemplates: {}
-  workloadPlacementProfile: arm64
+  workloadPlacementProfile: standard
   imagePullSecrets: []
   dnsServerCIDRs: []
   networkPolicy:
@@ -88,7 +88,7 @@ global:
 images:
   operator:
     repository: ar.prokrust.io/prokrust/operator
-    digest: sha256:eec5847a34c187f6541e34098d56c42250c4ef169ceb8f044be7580043a6c487
+    digest: sha256:881f9aa683a81774626202c6edf57683c29c4f35c1d4e9ebe3229e0fb317844b
     pullPolicy: IfNotPresent
 controllers:
   applicationReplicas: 1
@@ -120,26 +120,26 @@ artifactCredentials:
   secretAccessKeyKey: AWS_SECRET_ACCESS_KEY
 producerProvenance:
   dataJob:
+    version: 0.16.0
+    images:
+    - ar.prokrust.io/prokrust/data-job@sha256:e0910a2040a9cbbf9c4780ba6e762230f84a1a96fd51c0555a741603a831c576
+  trainer:
+    version: 0.20.0
+    images:
+    - ar.prokrust.io/prokrust/trainer-cuda@sha256:515e62de7de38316e606bbd432b66e10d85ea50ada2751a39bc2952239f37678
+    - ar.prokrust.io/prokrust/trainer@sha256:af686185ca5af9b47453bff61c2682c7dce4efbcebe378c6b9090d5aaa68c472
+  batchPredictor:
     version: 0.15.0
     images:
-    - ar.prokrust.io/prokrust/data-job@sha256:3c93903fd247531069eb9f4f252a9bfbf9442bb44aa717bda87754599a8b99ea
-  trainer:
-    version: 0.19.0
-    images:
-    - ar.prokrust.io/prokrust/trainer-cuda@sha256:bfa89b5225ac77acc49fcbb511f90b2a1230bafa545c76a2e696a356cbaa2ba8
-    - ar.prokrust.io/prokrust/trainer@sha256:702bb2e536258b623ce0a23734f3ca77860008fdea2c77fe3a9d8645c4824323
-  batchPredictor:
-    version: 0.14.0
-    images:
-    - ar.prokrust.io/prokrust/batch-predictor-cuda@sha256:c49ceafc18ec27c9ce64c062e4462e4f8ed282a83677fd6291fbb0462fce1fe4
-    - ar.prokrust.io/prokrust/batch-predictor@sha256:da0e8912e8887cb9d61fbfb4859aaa345399dc45551e187ab3294fef29d48f3e
+    - ar.prokrust.io/prokrust/batch-predictor-cuda@sha256:e4e9079ee7ab5802cb5fe2a58f929d68da4dbaae3796c55a8e0773256a48799a
+    - ar.prokrust.io/prokrust/batch-predictor@sha256:3902c8cdd385e63638e3b90f5bbd9f40eb0fe213f712291fd87718f985339a65
 components:
   data-job:
-    version: 0.15.0
+    version: 0.16.0
   trainer:
-    version: 0.19.0
+    version: 0.20.0
   batch-predictor:
-    version: 0.14.0
+    version: 0.15.0
   serving:
     version: 0.14.0
   web-api:
