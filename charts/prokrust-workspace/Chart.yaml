@@ -2,7 +2,7 @@ apiVersion: v2
 name: prokrust-workspace
 description: Workload identities and policy for one Prokrust workspace
 type: application
-version: 0.45.1
+version: 0.46.0
 appVersion: 0.39.0
 kubeVersion: '>=1.35.0-0 <1.38.0-0'
 home: https://github.com/prokrust-ai/helm-charts/tree/main/charts/prokrust-workspace
