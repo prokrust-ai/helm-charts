@@ -20,5 +20,23 @@ dependencies:
 - name: connector-paimon
   repository: oci://ar.prokrust.io/charts
   version: 1.7.0
-digest: sha256:8a7228cd2633e0c3cd57a372efa0f14724207048a72a129f6103de69804f54bb
-generated: "2026-12-16T19:02:33.862128-08:00"
+- name: connector-github
+  repository: oci://ar.prokrust.io/charts
+  version: 1.1.1
+- name: connector-databricks
+  repository: oci://ar.prokrust.io/charts
+  version: 1.0.0
+- name: connector-snowflake
+  repository: oci://ar.prokrust.io/charts
+  version: 1.0.0
+- name: connector-postgres
+  repository: oci://ar.prokrust.io/charts
+  version: 1.0.0
+- name: connector-adls
+  repository: oci://ar.prokrust.io/charts
+  version: 1.0.0
+- name: connector-redshift
+  repository: oci://ar.prokrust.io/charts
+  version: 1.0.0
+digest: sha256:626022f1d0f3575ff75857536367d073def0bd43054fc17c30b8de4337b399a2
+generated: "2026-12-20T13:19:46.86191-08:00"

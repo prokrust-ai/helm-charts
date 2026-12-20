@@ -3,7 +3,7 @@
 Install into a dedicated system namespace. This chart uses fixed resource names and a default-deny network policy.
 
 Install the matching `prokrust-crds` release first. System includes the
-installation controllers, Web API and six optional connector controllers.
+installation controllers, Web API and twelve optional connector controllers.
 Create workspaces with `prokrust-workspace`. The published chart bundles the
 dependencies from `Chart.lock`. The publisher also adds signed runtime
 evidence to the chart. A development checkout requires test fixtures or
@@ -115,7 +115,7 @@ ConfigMaps. Keep bundled controllers disabled for existing standalone releases.
 
 ### Bundled controllers
 
-All six providers default to off. Enable each provider in the cluster's
+All twelve providers default to off. Enable each provider in the cluster's
 `prokrust-crds` release first, then use the same `features.connectors` flags
 in System. Configure the controller under its provider name. For example,
 these System values enable S3 and grant its controller access to one workspace.
@@ -130,8 +130,8 @@ s3:
     - name: harbor-reader
 ```
 
-The available names are `synthetic`, `s3`, `gcs`, `bigquery`, `iceberg` and
-`paimon`. Set each controller's API server endpoints, runtime identity and
+The available names are `synthetic`, `s3`, `gcs`, `bigquery`, `iceberg`, `paimon`,
+`github`, `databricks`, `snowflake`, `postgres`, `adls` and `redshift`. Set each controller's API server endpoints, runtime identity and
 network access for your cluster. System assigns distinct runtime ServiceAccount
 names by default. Enroll workspaces and enable connector access in the
 Workspace chart. System discovers enabled controllers automatically.
@@ -143,7 +143,9 @@ Standalone controllers require external evidence for their images.
 For independent upgrades, set `connectors.discovery.enabled=true` and install
 the selected provider charts in the System namespace. Set
 `connectors.discovery.providers` to the trusted provider names, including any
-bundled providers. The default list contains all six. For example, install
+bundled providers. The standalone discovery list keeps its previous six defaults
+(`bigquery`, `gcs`, `iceberg`, `paimon`, `s3`, `synthetic`). Add any other trusted
+providers explicitly when using this mode. For example, install
 BigQuery with an installation-specific values file.
 
 ```sh

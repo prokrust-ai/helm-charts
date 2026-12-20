@@ -2,7 +2,7 @@ apiVersion: v2
 name: prokrust-system
 description: Prokrust installation controllers, Web API and optional connector controllers
 type: application
-version: 0.45.1
+version: 0.46.0
 appVersion: 0.39.0
 kubeVersion: '>=1.35.0-0 <1.38.0-0'
 home: https://github.com/prokrust-ai/helm-charts/tree/main/charts/prokrust-system
@@ -42,3 +42,33 @@ dependencies:
   version: 1.7.0
   repository: oci://ar.prokrust.io/charts
   condition: features.connectors.paimon
+- name: connector-github
+  alias: github
+  version: 1.1.1
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.github
+- name: connector-databricks
+  alias: databricks
+  version: 1.0.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.databricks
+- name: connector-snowflake
+  alias: snowflake
+  version: 1.0.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.snowflake
+- name: connector-postgres
+  alias: postgres
+  version: 1.0.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.postgres
+- name: connector-adls
+  alias: adls
+  version: 1.0.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.adls
+- name: connector-redshift
+  alias: redshift
+  version: 1.0.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.redshift

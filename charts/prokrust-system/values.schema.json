@@ -1022,7 +1022,7 @@
       "properties": {
         "connectors": {
           "type": "object",
-          "required": ["synthetic", "s3", "gcs", "bigquery", "iceberg", "paimon"],
+          "required": ["synthetic", "s3", "gcs", "bigquery", "iceberg", "paimon", "github", "databricks", "snowflake", "postgres", "adls", "redshift"],
           "additionalProperties": false,
           "properties": {
             "synthetic": {"type": "boolean"},
@@ -1030,7 +1030,13 @@
             "gcs": {"type": "boolean"},
             "bigquery": {"type": "boolean"},
             "iceberg": {"type": "boolean"},
-            "paimon": {"type": "boolean"}
+            "paimon": {"type": "boolean"},
+            "github": {"type": "boolean"},
+            "databricks": {"type": "boolean"},
+            "snowflake": {"type": "boolean"},
+            "postgres": {"type": "boolean"},
+            "adls": {"type": "boolean"},
+            "redshift": {"type": "boolean"}
           }
         }
       }
@@ -1041,6 +1047,12 @@
     "bigquery": {"type": "object"},
     "iceberg": {"type": "object"},
     "paimon": {"type": "object"},
+    "github": {"type": "object"},
+    "databricks": {"type": "object"},
+    "snowflake": {"type": "object"},
+    "postgres": {"type": "object"},
+    "adls": {"type": "object"},
+    "redshift": {"type": "object"},
     "web-api": {
       "type": "object"
     },
@@ -1123,7 +1135,7 @@
         }
       },
       "patternProperties": {
-        "^(bigquery|gcs|iceberg|paimon|s3|synthetic)$": {}
+        "^(adls|bigquery|databricks|gcs|github|iceberg|paimon|postgres|redshift|s3|snowflake|synthetic)$": {}
       }
     },
     "profiling": {

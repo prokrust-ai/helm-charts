@@ -12,6 +12,12 @@ features:
     bigquery: false
     iceberg: false
     paimon: false
+    github: false
+    databricks: false
+    snowflake: false
+    postgres: false
+    adls: false
+    redshift: false
 synthetic:
   runtimeServiceAccountName: prokrust-connector-runtime-synthetic
 s3:
@@ -24,6 +30,18 @@ iceberg:
   runtimeServiceAccountName: prokrust-connector-runtime-iceberg
 paimon:
   runtimeServiceAccountName: prokrust-connector-runtime-paimon
+github:
+  runtimeServiceAccountName: prokrust-connector-runtime-github
+databricks:
+  runtimeServiceAccountName: prokrust-connector-runtime-databricks
+snowflake:
+  runtimeServiceAccountName: prokrust-connector-runtime-snowflake
+postgres:
+  runtimeServiceAccountName: prokrust-connector-runtime-postgres
+adls:
+  runtimeServiceAccountName: prokrust-connector-runtime-adls
+redshift:
+  runtimeServiceAccountName: prokrust-connector-runtime-redshift
 connectors:
   discovery:
     enabled: false
