@@ -2,8 +2,8 @@ apiVersion: v2
 name: prokrust-crds
 description: Shared Prokrust Kubernetes API definitions
 type: application
-version: 0.45.1
-appVersion: 0.45.1
+version: 0.46.0
+appVersion: 0.46.0
 kubeVersion: '>=1.30.0-0'
 home: https://github.com/prokrust-ai/helm-charts/tree/main/charts/prokrust-crds
 sources:
@@ -33,3 +33,27 @@ dependencies:
   version: 1.7.0
   repository: oci://ar.prokrust.io/charts
   condition: features.connectors.paimon
+- name: prokrust-github-crds
+  version: 1.1.1
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.github
+- name: prokrust-databricks-crds
+  version: 1.0.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.databricks
+- name: prokrust-snowflake-crds
+  version: 1.0.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.snowflake
+- name: prokrust-postgres-crds
+  version: 1.0.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.postgres
+- name: prokrust-adls-crds
+  version: 1.0.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.adls
+- name: prokrust-redshift-crds
+  version: 1.0.0
+  repository: oci://ar.prokrust.io/charts
+  condition: features.connectors.redshift

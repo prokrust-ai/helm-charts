@@ -1,6 +1,12 @@
+3b606911ceaf58e979e604545b4d51ef21aa3449f4832dd9342decaaf1e8a4e2  charts/prokrust-adls-crds-1.0.0.tgz
 45e9ebe1067981f16ef006858bd5c1e4ec279ca437e2aed6686e84fbad95b300  charts/prokrust-bigquery-crds-1.8.0.tgz
+fc0ec0216ec60acc3d7ba73960df53dc5dd1f51d425d12b02e8a56ca0934be19  charts/prokrust-databricks-crds-1.0.0.tgz
 de8a307111854ac2383e61cd4f5662af80a7dfdf459f71ada607d722a2c60629  charts/prokrust-gcs-crds-1.7.0.tgz
+14c90b90280384a7124786baab62030248c9d26806c786fbe5d4b29a524f67f8  charts/prokrust-github-crds-1.1.1.tgz
 b4eeabeab1529ba943686792eeb08ae6134a7f6111ea99064ff06ba5c670d3ea  charts/prokrust-iceberg-crds-1.7.0.tgz
 b212371b170ef521e2af021cd8ebd922d45122b2a44eec279d813082721bc0bd  charts/prokrust-paimon-crds-1.7.0.tgz
+a7a19d489bb0fb572fc44f19d573a2e2ee9237bef7b6925c9a9be771861afad0  charts/prokrust-postgres-crds-1.0.0.tgz
+a03a746f8ba84c40cf9876d2a8f660277fed53f0317ee17dbc208b7e6698d0f4  charts/prokrust-redshift-crds-1.0.0.tgz
 02980d07b87fc3b7df0589a7088239dec57c2ef5136401336dd62fa3dcf72454  charts/prokrust-s3-crds-1.7.0.tgz
+82fce20473db5abcdeddd2a1bb933828415308d485a142f229bffb4041a5e92a  charts/prokrust-snowflake-crds-1.0.0.tgz
 d270bb46b9b97f0408ae620d5c023c4aa25dedc6560725dbd588fad5c19bbc86  charts/prokrust-synthetic-crds-1.7.0.tgz

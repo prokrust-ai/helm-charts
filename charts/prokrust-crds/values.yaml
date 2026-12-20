@@ -6,4 +6,10 @@ features:
     bigquery: false
     iceberg: false
     paimon: false
+    github: false
+    databricks: false
+    snowflake: false
+    postgres: false
+    adls: false
+    redshift: false
 crdBundleSha256: 26bb51aadfe56c5418dac5786c1dddcdaf28f0cf92b33db76981bb3bc600a7d8

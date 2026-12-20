@@ -20,7 +20,13 @@
             "gcs",
             "bigquery",
             "iceberg",
-            "paimon"
+            "paimon",
+            "github",
+            "databricks",
+            "snowflake",
+            "postgres",
+            "adls",
+            "redshift"
           ],
           "properties": {
             "synthetic": {
@@ -39,6 +45,24 @@
               "type": "boolean"
             },
             "paimon": {
+              "type": "boolean"
+            },
+            "github": {
+              "type": "boolean"
+            },
+            "databricks": {
+              "type": "boolean"
+            },
+            "snowflake": {
+              "type": "boolean"
+            },
+            "postgres": {
+              "type": "boolean"
+            },
+            "adls": {
+              "type": "boolean"
+            },
+            "redshift": {
               "type": "boolean"
             }
           }
