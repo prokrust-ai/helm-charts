@@ -9,6 +9,12 @@ Each environment supplies its own `HARBOR_USERNAME` and `HARBOR_PASSWORD`.
 Keep both secrets environment-scoped. Never give the candidate publisher
 write access to stable charts. Stable charts require stable dependencies.
 
+To recover an interrupted publication, rerun the original GitHub workflow.
+The job pushes only when the tag is absent. For an existing tag, it checks
+the chart identity and every packaged file against the export, then verifies
+or completes the signature on that same digest. A conflicting tag stops the
+job without replacing its contents.
+
 To render a parent chart from a checkout, fetch the dependencies pinned in its `Chart.lock`. For example, run
 
 ```sh
