@@ -4,39 +4,39 @@ dependencies:
   version: 0.41.0
 - name: connector-synthetic
   repository: oci://ar.prokrust.io/charts
-  version: 1.7.0
+  version: 1.7.1
 - name: connector-s3
   repository: oci://ar.prokrust.io/charts
-  version: 1.7.0
+  version: 1.7.1
 - name: connector-gcs
   repository: oci://ar.prokrust.io/charts
-  version: 1.7.0
+  version: 1.7.1
 - name: connector-bigquery
   repository: oci://ar.prokrust.io/charts
-  version: 1.8.0
+  version: 1.8.1
 - name: connector-iceberg
   repository: oci://ar.prokrust.io/charts
-  version: 1.7.0
+  version: 1.7.1
 - name: connector-paimon
   repository: oci://ar.prokrust.io/charts
-  version: 1.7.0
+  version: 1.7.1
 - name: connector-github
   repository: oci://ar.prokrust.io/charts
-  version: 1.1.1
+  version: 1.1.2
 - name: connector-databricks
   repository: oci://ar.prokrust.io/charts
-  version: 1.0.0
+  version: 1.0.1
 - name: connector-snowflake
   repository: oci://ar.prokrust.io/charts
-  version: 1.0.0
+  version: 1.0.1
 - name: connector-postgres
   repository: oci://ar.prokrust.io/charts
-  version: 1.0.0
+  version: 1.0.1
 - name: connector-adls
   repository: oci://ar.prokrust.io/charts
-  version: 1.0.0
+  version: 1.0.1
 - name: connector-redshift
   repository: oci://ar.prokrust.io/charts
-  version: 1.0.0
-digest: sha256:626022f1d0f3575ff75857536367d073def0bd43054fc17c30b8de4337b399a2
-generated: "2026-12-20T13:19:46.86191-08:00"
+  version: 1.0.1
+digest: sha256:8b08908e4f3438fa9acadb62cf5495474a20dcbe352f34e54af3c9a18c7a7118
+generated: "2026-12-21T08:52:33.742936-08:00"

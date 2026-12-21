@@ -38,12 +38,15 @@
   {{- $_ := set $proof "trustDigest" (printf "sha256:%s" (sha256sum $trust)) -}}
   {{- $_ := set $proof "manifestDigest" (printf "sha256:%s" (sha256sum $manifest)) -}}
   {{- $connectors := dict -}}
+  {{- $private := mustFromJson (.Files.Get "files/private-stable.json") -}}
   {{- range $slug, $enabled := .Values.features.connectors -}}
     {{- if $enabled -}}
       {{- $child := index $.Values $slug -}}
       {{- if or (not $child.runtimeImage) (ne $child.runtimeImage $child.controllerImage) (ne $child.runtimeImage (index $claims.connectors $slug)) -}}
         {{- fail (printf "Bundled %s runtimeImage and controllerImage must match the System release" $slug) -}}
       {{- end -}}
+      {{- include "operator.verifyConnectorImage" (dict "slug" $slug "image" $child.runtimeImage "private" $private
+            "version" (index $.Subcharts $slug).Chart.Version "system" $.Chart.Version) -}}
       {{- $_ := set $connectors $slug $child.runtimeImage -}}
     {{- end -}}
   {{- end -}}

@@ -1249,7 +1249,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^ar\\.prokrust\\.io/prokrust/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$"
+            "pattern": "^ar\\.prokrust\\.io/(prokrust|prerelease)/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$"
           }
         },
         "version": {

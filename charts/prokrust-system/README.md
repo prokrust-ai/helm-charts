@@ -108,6 +108,13 @@ optional profiling tools retain their installer-supplied image pins.
 
 ## Install connectors with Helm
 
+New stable connector images are public at
+`ar.prokrust.io/connectors/connector-<provider>`. The controller and runtime
+must match the signed digest for that provider. Existing private versions
+remain pinned under `ar.prokrust.io/prokrust` and require pull credentials.
+Release candidates stay private under `ar.prokrust.io/prerelease`.
+The Operator and other core images still require pull credentials.
+
 Choose one owner per provider in the installation namespace. System can
 install the bundled controller or discover a separate Helm release. Installing
 the same provider twice would create conflicting controllers and registry
