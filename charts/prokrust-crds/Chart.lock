@@ -1,39 +1,39 @@
 dependencies:
 - name: prokrust-synthetic-crds
   repository: oci://ar.prokrust.io/charts
-  version: 1.7.0
+  version: 1.7.1
 - name: prokrust-s3-crds
   repository: oci://ar.prokrust.io/charts
-  version: 1.7.0
+  version: 1.7.1
 - name: prokrust-gcs-crds
   repository: oci://ar.prokrust.io/charts
-  version: 1.7.0
+  version: 1.7.1
 - name: prokrust-bigquery-crds
   repository: oci://ar.prokrust.io/charts
-  version: 1.8.0
+  version: 1.8.1
 - name: prokrust-iceberg-crds
   repository: oci://ar.prokrust.io/charts
-  version: 1.7.0
+  version: 1.7.1
 - name: prokrust-paimon-crds
   repository: oci://ar.prokrust.io/charts
-  version: 1.7.0
+  version: 1.7.1
 - name: prokrust-github-crds
   repository: oci://ar.prokrust.io/charts
-  version: 1.1.1
+  version: 1.1.2
 - name: prokrust-databricks-crds
   repository: oci://ar.prokrust.io/charts
-  version: 1.0.0
+  version: 1.0.1
 - name: prokrust-snowflake-crds
   repository: oci://ar.prokrust.io/charts
-  version: 1.0.0
+  version: 1.0.1
 - name: prokrust-postgres-crds
   repository: oci://ar.prokrust.io/charts
-  version: 1.0.0
+  version: 1.0.1
 - name: prokrust-adls-crds
   repository: oci://ar.prokrust.io/charts
-  version: 1.0.0
+  version: 1.0.1
 - name: prokrust-redshift-crds
   repository: oci://ar.prokrust.io/charts
-  version: 1.0.0
-digest: sha256:b6535cc716d19d88c5e06122d75db7e1a8a5c5402f9e8fb954ca1063961b38cf
-generated: "2026-12-20T13:19:46.860911-08:00"
+  version: 1.0.1
+digest: sha256:e54a7e08e55d40321ca1fbd72388630865fd90e09ba9229fdae25f198be5cef6
+generated: "2026-12-21T08:52:33.734631-08:00"
