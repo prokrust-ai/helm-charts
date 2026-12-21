@@ -2,6 +2,13 @@
 
 Install published charts from `oci://ar.prokrust.io/charts`. Each connector repository publishes its own controller and CRD charts.
 
+Release candidates use `oci://ar.prokrust.io/prerelease/charts`. The publisher
+reads each chart version with Helm before choosing its GitHub environment.
+Stable charts use `harbor`. Numbered release candidates use `harbor-prerelease`.
+Each environment supplies its own `HARBOR_USERNAME` and `HARBOR_PASSWORD`.
+Keep both secrets environment-scoped. Never give the candidate publisher
+write access to stable charts. Stable charts require stable dependencies.
+
 To render a parent chart from a checkout, fetch the dependencies pinned in its `Chart.lock`. For example, run
 
 ```sh
