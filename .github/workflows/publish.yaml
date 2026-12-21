@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      charts: ${{ steps.filter.outputs.changes }}
+      charts: ${{ steps.plan.outputs.charts }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -39,6 +39,14 @@ jobs:
               - 'charts/serving/**'
             ballista:
               - 'charts/ballista/**'
+      - uses: azure/setup-helm@v5.1.0
+        with:
+          version: v3.19.0
+      - name: Select each chart's release channel before granting registry access
+        id: plan
+        env:
+          CHANGES: ${{ steps.filter.outputs.changes }}
+        run: python3 -I -B scripts/release_channels.py >> "$GITHUB_OUTPUT"
 
   publish:
     needs: changes
@@ -49,11 +57,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chart: ${{ fromJSON(needs.changes.outputs.charts) }}
+        include: ${{ fromJSON(needs.changes.outputs.charts) }}
     concurrency:
       group: harbor-chart-${{ matrix.chart }}
       cancel-in-progress: false
-    environment: harbor
+    environment: ${{ matrix.environment }}
     permissions:
       contents: read
       id-token: write
@@ -61,6 +69,8 @@ jobs:
     timeout-minutes: 20
     env:
       CHART: ${{ matrix.chart }}
+      EXPECTED_VERSION: ${{ matrix.version }}
+      CHART_PATH: ${{ matrix.path }}
       REGISTRY: ar.prokrust.io
     steps:
       - uses: actions/checkout@v7.0.1
@@ -93,24 +103,19 @@ jobs:
           helm package . --destination "$RUNNER_TEMP/package"
           packages=("$RUNNER_TEMP/package/"*.tgz)
           test "${#packages[@]}" -eq 1 && test -f "${packages[0]}"
-          [[ "$(basename "${packages[0]}")" == "$CHART-"*.tgz ]]
-          version=$(basename "${packages[0]}" .tgz)
-          version="${version#"$CHART-"}"
-          repository="$REGISTRY/charts/$CHART"
-          tag="${version//+/_}"
+          [[ "$(basename "${packages[0]}")" == "$CHART-$EXPECTED_VERSION.tgz" ]]
+          repository="$REGISTRY/$CHART_PATH/$CHART"
 
-          helm push "${packages[0]}" "oci://$REGISTRY/charts"
+          helm push "${packages[0]}" "oci://$REGISTRY/$CHART_PATH"
 
-          digest=$(oras resolve "$repository:$tag")
+          digest=$(oras resolve "$repository:$EXPECTED_VERSION")
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
-          echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
           echo "reference=$repository@$digest" >> "$GITHUB_OUTPUT"
 
       - name: Sign and verify digest
         env:
           REFERENCE: ${{ steps.chart.outputs.reference }}
-          VERSION: ${{ steps.chart.outputs.version }}
           DIGEST: ${{ steps.chart.outputs.digest }}
         shell: bash
         run: |
@@ -120,4 +125,4 @@ jobs:
           cosign verify --certificate-identity "$identity" --certificate-oidc-issuer "$issuer" \
             --certificate-github-workflow-sha "$GITHUB_SHA" -a "sourceCommit=$GITHUB_SHA" \
             "$REFERENCE"
-          test "$(oras resolve "$REGISTRY/charts/$CHART:${VERSION//+/_}")" = "$DIGEST"
+          test "$(oras resolve "$REGISTRY/$CHART_PATH/$CHART:$EXPECTED_VERSION")" = "$DIGEST"
