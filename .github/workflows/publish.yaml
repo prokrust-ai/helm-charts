@@ -106,9 +106,7 @@ jobs:
           [[ "$(basename "${packages[0]}")" == "$CHART-$EXPECTED_VERSION.tgz" ]]
           repository="$REGISTRY/$CHART_PATH/$CHART"
 
-          helm push "${packages[0]}" "oci://$REGISTRY/$CHART_PATH"
-
-          digest=$(oras resolve "$repository:$EXPECTED_VERSION")
+          digest=$(python3 -I -B "$GITHUB_WORKSPACE/scripts/publish_chart.py" "${packages[0]}" "$repository")
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
           echo "reference=$repository@$digest" >> "$GITHUB_OUTPUT"
@@ -121,8 +119,10 @@ jobs:
         run: |
           identity="https://github.com/$GITHUB_WORKFLOW_REF"
           issuer='https://token.actions.githubusercontent.com'
-          cosign sign --yes --oidc-provider github-actions -a "sourceCommit=$GITHUB_SHA" "$REFERENCE"
-          cosign verify --certificate-identity "$identity" --certificate-oidc-issuer "$issuer" \
-            --certificate-github-workflow-sha "$GITHUB_SHA" -a "sourceCommit=$GITHUB_SHA" \
-            "$REFERENCE"
+          verify=(cosign verify --certificate-identity "$identity" --certificate-oidc-issuer "$issuer"
+                  --certificate-github-workflow-sha "$GITHUB_SHA" -a "sourceCommit=$GITHUB_SHA" "$REFERENCE")
+          if ! "${verify[@]}"; then
+            cosign sign --yes --oidc-provider github-actions -a "sourceCommit=$GITHUB_SHA" "$REFERENCE"
+            "${verify[@]}"
+          fi
           test "$(oras resolve "$REGISTRY/$CHART_PATH/$CHART:$EXPECTED_VERSION")" = "$DIGEST"
