@@ -20,7 +20,10 @@
               "additionalProperties": false,
               "properties": {
                 "maxPreparedExamples": {
-                  "type": ["integer", "null"],
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
                   "minimum": 1,
                   "maximum": 4294967295
                 }
@@ -81,7 +84,8 @@
       "type": "object",
       "required": [
         "imagePullSecrets",
-        "networkPolicy"
+        "networkPolicy",
+        "workloadPlacementProfile"
       ],
       "properties": {
         "dnsServerCIDRs": {
@@ -96,10 +100,9 @@
         "workloadPlacementProfile": {
           "type": "string",
           "enum": [
-            "standard",
             "arm64"
           ],
-          "default": "standard"
+          "default": "arm64"
         },
         "imagePullSecrets": {
           "type": "array",
