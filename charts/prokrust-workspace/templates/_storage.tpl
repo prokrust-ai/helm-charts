@@ -125,9 +125,12 @@ federation:
 {{- $_ := set $policy "authorization" (dict "connectionProfile" $profile "connections" $connections) -}}
 {{- /* Release composition supplies the operator, worker images, Ballista build and lock reference. */ -}}
 {{- $release := required "Managed workspaces need a release-prepared chart with verified runtime pins" (.Files.Get "files/workspace-release.json") | fromJson -}}
-{{- $images := dict "operator" $release.operatorImage "modelServer" (include "operator.image" .Values.serving.images.modelServer) -}}
-{{- range $name := list "data-job" "trainer" "batch-predictor" "ballista" -}}
+{{- $images := dict "operator" $release.operatorImage -}}
+{{- range $name := list "data-job" "trainer" "batch-predictor" "ballista" "serving" -}}
   {{- range $key, $image := (index $.Values $name).images }}{{ $_ := set $images $key (include "operator.image" $image) }}{{ end -}}
+{{- end -}}
+{{- if ne (hasKey $images "modelServerCuda") (hasKey $release.images "modelServerCuda") -}}
+  {{- fail "Managed workspace image modelServerCuda must match the verified workspace runtime lock" -}}
 {{- end -}}
 {{- range $key, $image := $images -}}
   {{- if or (ne $image (index $release.images $key)) (not (regexMatch "@sha256:[0-9a-f]{64}$" $image)) (hasSuffix (repeat 64 "0") $image) -}}
