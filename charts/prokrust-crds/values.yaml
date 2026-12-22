@@ -12,4 +12,4 @@ features:
     postgres: false
     adls: false
     redshift: false
-crdBundleSha256: 26bb51aadfe56c5418dac5786c1dddcdaf28f0cf92b33db76981bb3bc600a7d8
+crdBundleSha256: 8da51c2400f611e8f9198cfb3d3a44c8b0a23af44c0988d7663df69f853de5cd
