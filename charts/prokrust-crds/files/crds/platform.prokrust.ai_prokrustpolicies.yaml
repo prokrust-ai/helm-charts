@@ -1332,6 +1332,13 @@ spec:
                           adopting a compatible build for that workload.
                         maxLength: 16384
                         type: string
+                      modelServerCuda:
+                        description: |-
+                          Pin the CUDA model server by digest for single-GPU IndependentTemporalV2
+                          endpoints. Omit this setting to disable GPU serving in this workspace.
+                        maxLength: 16384
+                        nullable: true
+                        type: string
                       operator:
                         description: |-
                           Select the release image for the Prokrust operator. Update the image reference when

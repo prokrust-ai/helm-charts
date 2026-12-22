@@ -648,10 +648,10 @@ spec:
                       family:
                         default: HeteroCountTimeV2
                         description: |-
-                          Omit to use HeteroCountTimeV2 on CPU or CUDA. Choose IndependentTemporalV2
-                          for factorized discovery and exhaustive ranking on CPU. Omit GPU requests
-                          and limits for V2. Choose IndependentTemporalV1 for dense discovery on CPU
-                          or CUDA. For V1 CUDA, request and limit nvidia.com/gpu to "1", use one
+                          Omit to use HeteroCountTimeV2. For independent temporal ranking, select
+                          IndependentTemporalV2, the default in the independent training form.
+                          Select IndependentTemporalV1 to train a legacy dense model.
+                          Both default to CPU. For CUDA, request and limit nvidia.com/gpu to "1", use one
                           CPU worker and keep discovery positive (default one).
                           Both independent families require temporal anchors, HistoricalOnly,
                           at least one expert strength and NdcgAtK. Omit validationIntervalSteps,
@@ -1050,8 +1050,7 @@ spec:
                 - rule: '!has(self.model.relationVisibility) || self.model.relationVisibility.targetRelation == ''Masked'' || has(self.anchors)'
                 - rule: '!has(self.model.linkTraining) || has(self.anchors)'
                 - rule: (has(self.anchors) && self.split.type == 'TemporalRatio') || (!has(self.anchors) && self.split.type == 'HashRatio')
-                - rule: '!has(self.model.family) || self.model.family != ''IndependentTemporalV1'' || (!(''nvidia.com/gpu'' in self.resources.requests) ? (!has(self.resources.limits) || !(''nvidia.com/gpu'' in self.resources.limits)) : (self.resources.requests[''nvidia.com/gpu''] == ''1'' && has(self.resources.limits) && ''nvidia.com/gpu'' in self.resources.limits && self.resources.limits[''nvidia.com/gpu''] == ''1'' && (!has(self.cpuWorkers) || self.cpuWorkers == 1) && has(self.model.linkTraining) && has(self.model.linkTraining.experts) && (!has(self.model.linkTraining.experts.discovery) || self.model.linkTraining.experts.discovery > 0.0)))'
-                - rule: '!has(self.model.family) || self.model.family != ''IndependentTemporalV2'' || (!(''nvidia.com/gpu'' in self.resources.requests) && (!has(self.resources.limits) || !(''nvidia.com/gpu'' in self.resources.limits)))'
+                - rule: '!has(self.model.family) || !(self.model.family in [''IndependentTemporalV1'', ''IndependentTemporalV2'']) || (!(''nvidia.com/gpu'' in self.resources.requests) ? (!has(self.resources.limits) || !(''nvidia.com/gpu'' in self.resources.limits)) : (self.resources.requests[''nvidia.com/gpu''] == ''1'' && has(self.resources.limits) && ''nvidia.com/gpu'' in self.resources.limits && self.resources.limits[''nvidia.com/gpu''] == ''1'' && (!has(self.cpuWorkers) || self.cpuWorkers == 1) && has(self.model.linkTraining) && has(self.model.linkTraining.experts) && (!has(self.model.linkTraining.experts.discovery) || self.model.linkTraining.experts.discovery > 0.0)))'
             required:
             - grid
             - maxTrials
@@ -1068,7 +1067,7 @@ spec:
             - rule: '!has(self.template.model.linkTraining) || !has(self.template.model.linkTraining.loss) || self.template.model.linkTraining.loss != ''BprWithBce'' || (has(self.template.model.validationMetric) && self.template.model.validationMetric in [''NdcgAtK'', ''RecallAtK''] && (!has(self.grid.validationMetrics) || self.grid.validationMetrics.all(m, m in [''NdcgAtK'', ''RecallAtK''])))'
             - rule: '!has(self.grid.expertPlans) || self.grid.expertPlans.size() == 0 || (has(self.template.anchors) && has(self.template.model.relationVisibility) && self.template.model.relationVisibility.targetRelation == ''HistoricalOnly'')'
             - rule: '!has(self.template.model.family) || !(self.template.model.family in [''IndependentTemporalV1'', ''IndependentTemporalV2'']) || ((!has(self.grid.validationMetrics) || self.grid.validationMetrics.all(m, m == ''NdcgAtK'')) && (!has(self.grid.expertPlans) || self.grid.expertPlans.all(p, has(p.repeat) || has(p.discovery) || has(p.seasonality))))'
-            - rule: '!has(self.template.model.family) || self.template.model.family != ''IndependentTemporalV1'' || !(''nvidia.com/gpu'' in self.template.resources.requests) || !has(self.grid.expertPlans) || self.grid.expertPlans.all(p, !has(p.discovery) || p.discovery > 0.0)'
+            - rule: '!has(self.template.model.family) || !(self.template.model.family in [''IndependentTemporalV1'', ''IndependentTemporalV2'']) || !(''nvidia.com/gpu'' in self.template.resources.requests) || !has(self.grid.expertPlans) || self.grid.expertPlans.all(p, !has(p.discovery) || p.discovery > 0.0)'
             - rule: ((!has(self.constraints) || self.constraints.size() == 0) && self.objective in ['ValidationMae', 'ValidationMse', 'ValidationLoss', 'ValidationAccuracy', 'ValidationNdcgAtK', 'ValidationRecallAtK']) || (has(self.template.anchors) && has(self.template.model.relationVisibility) && self.template.model.relationVisibility.targetRelation == 'HistoricalOnly')
           status:
             maxProperties: 1024
