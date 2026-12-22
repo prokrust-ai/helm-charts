@@ -15,13 +15,39 @@
       "description": "System uses packaged signatures unless both digest pins select external evidence.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["mode", "evidenceSecret", "trustRevision", "trustDigest", "manifestDigest"],
+      "required": [
+        "mode",
+        "evidenceSecret",
+        "trustRevision",
+        "trustDigest",
+        "manifestDigest"
+      ],
       "properties": {
-        "mode": {"type": "string", "enum": ["audit", "enforce"]},
-        "evidenceSecret": {"type": "string", "maxLength": 63, "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},
-        "trustRevision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
-        "trustDigest": {"type": "string", "pattern": "^(sha256:[a-f0-9]{64})?$"},
-        "manifestDigest": {"type": "string", "pattern": "^(sha256:[a-f0-9]{64})?$"}
+        "mode": {
+          "type": "string",
+          "enum": [
+            "audit",
+            "enforce"
+          ]
+        },
+        "evidenceSecret": {
+          "type": "string",
+          "maxLength": 63,
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+        },
+        "trustRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "trustDigest": {
+          "type": "string",
+          "pattern": "^(sha256:[a-f0-9]{64})?$"
+        },
+        "manifestDigest": {
+          "type": "string",
+          "pattern": "^(sha256:[a-f0-9]{64})?$"
+        }
       }
     },
     "licensing": {
@@ -34,10 +60,21 @@
             "argoApplication": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["namespace", "name"],
+              "required": [
+                "namespace",
+                "name"
+              ],
               "properties": {
-                "namespace": {"type": "string", "maxLength": 63, "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},
-                "name": {"type": "string", "maxLength": 253, "pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"}
+                "namespace": {
+                  "type": "string",
+                  "maxLength": 63,
+                  "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 253,
+                  "pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+                }
               }
             }
           }
@@ -199,7 +236,8 @@
       "type": "object",
       "required": [
         "imagePullSecrets",
-        "networkPolicy"
+        "networkPolicy",
+        "workloadPlacementProfile"
       ],
       "properties": {
         "dnsServerCIDRs": {
@@ -214,10 +252,9 @@
         "workloadPlacementProfile": {
           "type": "string",
           "enum": [
-            "standard",
             "arm64"
           ],
-          "default": "standard"
+          "default": "arm64"
         },
         "imagePullSecrets": {
           "type": "array",
@@ -900,14 +937,31 @@
     "workflowIntegrity": {
       "type": "object",
       "properties": {
-        "enabled": {"type": "boolean"},
+        "enabled": {
+          "type": "boolean"
+        },
         "trainingLogArchive": {
-          "type": ["object", "null"],
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false,
-          "required": ["namespace", "bucket"],
+          "required": [
+            "namespace",
+            "bucket"
+          ],
           "properties": {
-            "namespace": {"type": "string", "maxLength": 63, "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},
-            "bucket": {"type": "string", "minLength": 3, "maxLength": 63, "pattern": "^[a-z0-9][-a-z0-9]+[a-z0-9]$"}
+            "namespace": {
+              "type": "string",
+              "maxLength": 63,
+              "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+            },
+            "bucket": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 63,
+              "pattern": "^[a-z0-9][-a-z0-9]+[a-z0-9]$"
+            }
           }
         },
         "kserveControllerUsername": {
@@ -974,12 +1028,14 @@
         "workloadPlacementProfile": {
           "type": "string",
           "enum": [
-            "inherit",
-            "amd64"
+            "inherit"
           ],
           "default": "inherit"
         }
-      }
+      },
+      "required": [
+        "workloadPlacementProfile"
+      ]
     },
     "awsAuth": {
       "type": "object",
@@ -1017,42 +1073,105 @@
     },
     "features": {
       "type": "object",
-      "required": ["connectors"],
+      "required": [
+        "connectors"
+      ],
       "additionalProperties": false,
       "properties": {
         "connectors": {
           "type": "object",
-          "required": ["synthetic", "s3", "gcs", "bigquery", "iceberg", "paimon", "github", "databricks", "snowflake", "postgres", "adls", "redshift"],
+          "required": [
+            "synthetic",
+            "s3",
+            "gcs",
+            "bigquery",
+            "iceberg",
+            "paimon",
+            "github",
+            "databricks",
+            "snowflake",
+            "postgres",
+            "adls",
+            "redshift"
+          ],
           "additionalProperties": false,
           "properties": {
-            "synthetic": {"type": "boolean"},
-            "s3": {"type": "boolean"},
-            "gcs": {"type": "boolean"},
-            "bigquery": {"type": "boolean"},
-            "iceberg": {"type": "boolean"},
-            "paimon": {"type": "boolean"},
-            "github": {"type": "boolean"},
-            "databricks": {"type": "boolean"},
-            "snowflake": {"type": "boolean"},
-            "postgres": {"type": "boolean"},
-            "adls": {"type": "boolean"},
-            "redshift": {"type": "boolean"}
+            "synthetic": {
+              "type": "boolean"
+            },
+            "s3": {
+              "type": "boolean"
+            },
+            "gcs": {
+              "type": "boolean"
+            },
+            "bigquery": {
+              "type": "boolean"
+            },
+            "iceberg": {
+              "type": "boolean"
+            },
+            "paimon": {
+              "type": "boolean"
+            },
+            "github": {
+              "type": "boolean"
+            },
+            "databricks": {
+              "type": "boolean"
+            },
+            "snowflake": {
+              "type": "boolean"
+            },
+            "postgres": {
+              "type": "boolean"
+            },
+            "adls": {
+              "type": "boolean"
+            },
+            "redshift": {
+              "type": "boolean"
+            }
           }
         }
       }
     },
-    "synthetic": {"type": "object"},
-    "s3": {"type": "object"},
-    "gcs": {"type": "object"},
-    "bigquery": {"type": "object"},
-    "iceberg": {"type": "object"},
-    "paimon": {"type": "object"},
-    "github": {"type": "object"},
-    "databricks": {"type": "object"},
-    "snowflake": {"type": "object"},
-    "postgres": {"type": "object"},
-    "adls": {"type": "object"},
-    "redshift": {"type": "object"},
+    "synthetic": {
+      "type": "object"
+    },
+    "s3": {
+      "type": "object"
+    },
+    "gcs": {
+      "type": "object"
+    },
+    "bigquery": {
+      "type": "object"
+    },
+    "iceberg": {
+      "type": "object"
+    },
+    "paimon": {
+      "type": "object"
+    },
+    "github": {
+      "type": "object"
+    },
+    "databricks": {
+      "type": "object"
+    },
+    "snowflake": {
+      "type": "object"
+    },
+    "postgres": {
+      "type": "object"
+    },
+    "adls": {
+      "type": "object"
+    },
+    "redshift": {
+      "type": "object"
+    },
     "web-api": {
       "type": "object"
     },

@@ -56,7 +56,7 @@ global:
   awsRegion: ''
   networkFamily: IPv4
   placementTemplates: {}
-  workloadPlacementProfile: standard
+  workloadPlacementProfile: arm64
   imagePullSecrets: []
   dnsServerCIDRs: []
   networkPolicy:
@@ -105,8 +105,8 @@ global:
       storageClassName: ''
 images:
   operator:
-    repository: ar.prokrust.io/prokrust/operator
-    digest: sha256:b58baf3b678e89c25ba443d5734faf4c43bd1acb9853c859911bffc1387b3073
+    repository: ar.prokrust.io/prerelease/operator
+    digest: sha256:a83196fc6023e8d643bd769322400ed26bec83c110b7e86af1ef84e53951f6fc
     pullPolicy: IfNotPresent
 controllers:
   applicationReplicas: 1
@@ -138,31 +138,31 @@ artifactCredentials:
   secretAccessKeyKey: AWS_SECRET_ACCESS_KEY
 producerProvenance:
   dataJob:
-    version: 0.16.0
+    version: 0.16.1-rc.1
     images:
-    - ar.prokrust.io/prokrust/data-job@sha256:e0910a2040a9cbbf9c4780ba6e762230f84a1a96fd51c0555a741603a831c576
+    - ar.prokrust.io/prerelease/data-job@sha256:0461e6f4b48194f33180455896ac438004149e8fba26ecb342ff33262f6826e2
   trainer:
-    version: 0.20.0
+    version: 0.20.1-rc.1
     images:
-    - ar.prokrust.io/prokrust/trainer-cuda@sha256:515e62de7de38316e606bbd432b66e10d85ea50ada2751a39bc2952239f37678
-    - ar.prokrust.io/prokrust/trainer@sha256:af686185ca5af9b47453bff61c2682c7dce4efbcebe378c6b9090d5aaa68c472
+    - ar.prokrust.io/prerelease/trainer-cuda@sha256:bcd202f05b8c5872058cf1ad388d5c9a266bc6e22eb4bd9a997177d59104ade4
+    - ar.prokrust.io/prerelease/trainer@sha256:1d5a82a7d7363bdf88e3792051adccfdb5889181fa7bf1d6d7fdf0755f69ff84
   batchPredictor:
-    version: 0.15.0
+    version: 0.15.1-rc.1
     images:
-    - ar.prokrust.io/prokrust/batch-predictor-cuda@sha256:e4e9079ee7ab5802cb5fe2a58f929d68da4dbaae3796c55a8e0773256a48799a
-    - ar.prokrust.io/prokrust/batch-predictor@sha256:3902c8cdd385e63638e3b90f5bbd9f40eb0fe213f712291fd87718f985339a65
+    - ar.prokrust.io/prerelease/batch-predictor-cuda@sha256:8f93718a01387ec5dd55aadbccb2554441166577e7c94e8fcf9a45489451e976
+    - ar.prokrust.io/prerelease/batch-predictor@sha256:3bc73f90175f1e40aa9c3e1f1d4ae203dbfc73132a062faa3cadecb95443bb46
 components:
   data-job:
-    version: 0.16.0
+    version: 0.16.1-rc.1
   trainer:
-    version: 0.20.0
+    version: 0.20.1-rc.1
   batch-predictor:
-    version: 0.15.0
+    version: 0.15.1-rc.1
   serving:
-    version: 0.14.0
+    version: 0.15.0-rc.1
   web-api:
-    version: 0.41.0
-    chartVersion: 0.41.0
+    version: 0.42.0-rc.1
+    chartVersion: 0.42.0-rc.1
   ballista:
     version: 0.4.1
     chartVersion: 0.4.1
@@ -211,8 +211,8 @@ web-api:
     renderFromParent: true
   images:
     webApi:
-      repository: ar.prokrust.io/prokrust/web-api
-      digest: sha256:e6142c594140a310fb7532df00c8a2a0342a16b41906714ce570cff4b6ca9e04
+      repository: ar.prokrust.io/prerelease/web-api
+      digest: sha256:b15a8eb3f5dd269b313aab97e7bd741e4ac94a4420b4faa0548601313a30094e
       pullPolicy: IfNotPresent
 awsAuth:
   stsNetworkCIDRs: []
@@ -228,4 +228,4 @@ profiling:
   storageSize: 8Gi
   storageClassName: ''
   nsightToolsPVC: ''
-crdBundleSha256: 26bb51aadfe56c5418dac5786c1dddcdaf28f0cf92b33db76981bb3bc600a7d8
+crdBundleSha256: 8da51c2400f611e8f9198cfb3d3a44c8b0a23af44c0988d7663df69f853de5cd
