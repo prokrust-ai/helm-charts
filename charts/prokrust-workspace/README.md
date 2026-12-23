@@ -75,6 +75,32 @@ Set `global.networkPolicy.artifactStore.cidrs` to the approved storage endpoint 
 
 The chart uses release-pinned images, workflow programs, a digest-pinned runtime lock and the shipped Ballista configuration. The policy starts in Qualification mode. Ballista starts on demand with one executor and releases idle compute after 180 seconds. Capacity admission, probes and cloud connectivity still need to succeed in the installed cluster. Enable `serving.enabled` in both System and Workspace when using KServe. Configure `connectors.enabled` and exact `connectionResources` when using connector controllers.
 
+### Private inference playground
+
+With KServe and `web-api.webApi.inferencePlayground.enabled` enabled in
+System, opt in a workspace with these values.
+
+```yaml
+serving:
+  enabled: true
+  inferencePlayground:
+    enabled: true
+```
+
+This adds a TCP 8080 ingress rule from opted-in Web API pods in
+`installation.namespace` to this workspace's controller-managed predictor
+pods. Existing same-namespace inference clients retain their access.
+The setting defaults to false. Network policies apply to the workspace's
+predictor pods collectively. Limit individual callers to specific endpoints
+in the workspace Role used by each authorized identity.
+
+```yaml
+- apiGroups: [ml.prokrust.ai]
+  resources: [inferenceendpoints]
+  resourceNames: [my-endpoint]
+  verbs: [get, predict]
+```
+
 ## Set the training example limit
 
 For chart-managed workspaces, set `policy.execution.controller.maxPreparedExamples` to a

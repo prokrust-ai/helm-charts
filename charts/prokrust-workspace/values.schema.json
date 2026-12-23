@@ -415,6 +415,14 @@
         "enabled": {
           "type": "boolean"
         },
+        "inferencePlayground": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled"],
+          "properties": {
+            "enabled": {"type": "boolean"}
+          }
+        },
         "componentVersion": {
           "type": "string",
           "minLength": 1

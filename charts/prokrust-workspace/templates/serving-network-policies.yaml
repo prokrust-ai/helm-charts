@@ -1,3 +1,10 @@
+{{- $playground := .Values.serving.inferencePlayground -}}
+{{- if not (and (kindIs "map" $playground) (eq (len $playground) 1) (kindIs "bool" $playground.enabled)) -}}
+{{- fail "serving.inferencePlayground requires only a boolean enabled field" -}}
+{{- end -}}
+{{- if and $playground.enabled (not .Values.serving.enabled) -}}
+{{- fail "serving.inferencePlayground.enabled requires serving.enabled in Workspace" -}}
+{{- end -}}
 {{- if .Values.serving.enabled -}}
 {{- $namespace := .Release.Namespace -}}
 {{- $dns := .Values.global.networkPolicy.dns -}}
@@ -54,4 +61,32 @@ spec:
             matchLabels: {{ toYaml .Values.global.networkPolicy.inferenceClientPodSelector | nindent 14 }}
       ports:
         - {protocol: TCP, port: 8080}
+{{- if $playground.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: prokrust-serving-playground-ingress
+  namespace: {{ $namespace }}
+  labels:
+    {{- include "operator.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: model-serving
+      app.kubernetes.io/managed-by: prokrust-controller
+      component: predictor
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ include "operator.installation" . | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prokrust-web-api
+              prokrust.ai/inference-playground: "true"
+      ports:
+        - {protocol: TCP, port: 8080}
+{{- end }}
 {{- end }}
