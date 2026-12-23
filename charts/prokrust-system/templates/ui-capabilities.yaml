@@ -1,3 +1,7 @@
+{{- $playground := dig "webApi" "inferencePlayground" "enabled" false (index .Values "web-api" | default dict) -}}
+{{- if and $playground (not .Values.serving.enabled) -}}
+{{- fail "web-api.webApi.inferencePlayground.enabled requires serving.enabled in System" -}}
+{{- end -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -5,3 +9,4 @@ metadata:
   namespace: {{ .Release.Namespace }}
 data:
   performance.json: {{ dict "cpu" .Values.profiling.enabled "cuda" (and .Values.profiling.enabled (not (empty .Values.profiling.nsightToolsPVC))) | toJson | quote }}
+  playground.json: {{ dict "enabled" $playground | toJson | quote }}

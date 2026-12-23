@@ -16,6 +16,30 @@ Provide registry pull credentials, licensing Secrets, and cluster-specific
 network access through values. Controller requests and limits are configurable
 under `controllers.applicationResources` and `controllers.ballistaClusterResources`.
 
+## Private inference playground
+
+The playground is disabled by default. To enable it, apply these System
+values through your normal Helm upgrade or GitOps workflow.
+
+```yaml
+serving:
+  enabled: true
+web-api:
+  webApi:
+    enabled: true
+    inferencePlayground:
+      enabled: true
+```
+
+This enables the Web API handler, advertises it to the UI and permits
+egress to controller-managed predictor pods on TCP 8080 in namespaces
+labeled `prokrust.ai/installation=<system namespace>`. Protect that label
+and the System namespace. Only opt in workspaces that should receive
+requests by enabling `serving.inferencePlayground.enabled` in their
+Workspace values. Keep default-deny ingress and grant `get` and `predict`
+on named InferenceEndpoints to authorized callers. No public predictor
+address or cluster-wide permission is required.
+
 ## Choose the System trust boundary
 
 **System has access to all artifact data in every enrolled workspace.** Install
