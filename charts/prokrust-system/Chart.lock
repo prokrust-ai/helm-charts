@@ -1,7 +1,7 @@
 dependencies:
 - name: web-api
   repository: oci://ar.prokrust.io/charts
-  version: 0.44.0
+  version: 0.45.0
 - name: connector-synthetic
   repository: oci://ar.prokrust.io/charts
   version: 1.7.1
@@ -38,5 +38,5 @@ dependencies:
 - name: connector-redshift
   repository: oci://ar.prokrust.io/charts
   version: 1.0.1
-digest: sha256:fc9c351c816828f34149fc9da281216ec0316f45f48f7ea9cbef586602f125cd
-generated: "2026-12-22T20:08:01.686750-08:00"
+digest: sha256:dad9459890f02258cf308dcc206578f72f9461b789458f52ca5f810e67d67831
+generated: "2026-12-24T12:13:09.105544-08:00"

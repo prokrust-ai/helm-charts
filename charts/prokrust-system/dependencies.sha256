@@ -10,4 +10,4 @@ d569c3e707c9cd63eeaed655e69a2a84195d56d6b084d850746a86ba28dace25  charts/connect
 99be2296f5792aed73b7eb6339109f01798e451b439c4a22c63a029421c93829  charts/connector-s3-1.7.1.tgz
 c78a320d7f418a04be1b78ebefa5eebdbcd80c2df9ce896c50221451d04a9c9c  charts/connector-snowflake-1.0.1.tgz
 b174846a9d969363df4ccefb47fd6c963a67aba9c41ea7ec19e1499f627cb81e  charts/connector-synthetic-1.7.1.tgz
-605f7f4d18bdf8537546ebd2f7db0be2fe6553b8977da8406ed7cf963216ab59  charts/web-api-0.44.0.tgz
+61dddee5c48bd4704863735ff887929dc68c220a26f0f76bf19cef42cda692c3  charts/web-api-0.45.0.tgz
