@@ -1,4 +1,4 @@
-supportedSystemVersion: 0.50.0
+supportedSystemVersion: 0.51.0
 connectors:
   enabled: false
   connectionResources: []
